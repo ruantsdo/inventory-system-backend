@@ -2,7 +2,11 @@ import argon2 from "argon2";
 import type { PrismaClient } from "../../src/generated/prisma/client";
 import { UserRoleScopeMode } from "../../src/generated/prisma/enums";
 
-export async function seedAdmin(prisma: PrismaClient, adminRoleId: string) {
+export async function seedAdmin(
+  prisma: PrismaClient,
+  adminRoleId: string,
+  city?: { name: string; state: string | null }
+) {
   console.log("Seeding admin...");
 
   const email = "admin@local.com";
@@ -32,8 +36,8 @@ export async function seedAdmin(prisma: PrismaClient, adminRoleId: string) {
         number: "0",
         additionalInfo: "Usuário administrador criado automaticamente.",
         neighborhood: "Setor de Tecnologia da Informação",
-        addressCity: "Alagoinhas",
-        state: "BA",
+        addressCity: city?.name ?? "Alagoinhas",
+        state: city?.state ?? "Bahia - BA",
         birthDate: new Date(),
       },
     });
@@ -64,7 +68,6 @@ export async function seedAdmin(prisma: PrismaClient, adminRoleId: string) {
     userRoleId = existingUserRole.id;
   }
 
-
   const rolePermissions = await prisma.rolePermission.findMany({
     where: { roleId: adminRoleId },
   });
@@ -84,7 +87,6 @@ export async function seedAdmin(prisma: PrismaClient, adminRoleId: string) {
       },
     });
   }
-
 
   console.log("Admin seeded.");
 

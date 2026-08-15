@@ -12,6 +12,31 @@ export async function getAllCitiesController(_req: Request, res: Response, next:
   }
 }
 
+export async function getCitiesByStateController(req: Request, res: Response, next: NextFunction) {
+  try {
+    const state = (req.query.state as string) || (req.params.state as string);
+
+    if (!state) {
+      res.status(400).json({ status: "error", message: "Estado é obrigatório." });
+      return;
+    }
+
+    const cities = await GeoService.getCitiesByState(state);
+    res.status(200).json({ status: "ok", cities });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function getAllStatesController(_req: Request, res: Response, next: NextFunction) {
+  try {
+    const states = await GeoService.getAllStates();
+    res.status(200).json({ status: "ok", states });
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function getCitiesWithActiveFacilitiesController(
   req: Request,
   res: Response,

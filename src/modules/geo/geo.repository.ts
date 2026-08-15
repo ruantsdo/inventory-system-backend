@@ -8,6 +8,34 @@ export const GeoRepository = {
     });
   },
 
+  async findCitiesByState(state: string) {
+    return prisma.city.findMany({
+      where: {
+        isDeleted: false,
+        OR: [
+          { state: { equals: state, mode: "insensitive" } },
+          { state: { endsWith: ` - ${state}`, mode: "insensitive" } },
+          { state: { startsWith: `${state} -`, mode: "insensitive" } },
+        ],
+      },
+      orderBy: { name: "asc" },
+    });
+  },
+
+  async findAllStates() {
+    const states = await prisma.city.findMany({
+      where: {
+        isDeleted: false,
+        state: { not: null },
+      },
+      select: { state: true },
+      distinct: ["state"],
+      orderBy: { state: "asc" },
+    });
+
+    return states.map((s) => s.state).filter((s): s is string => !!s);
+  },
+
   async findAllCitiesWithActiveFacilities() {
     return prisma.city.findMany({
       where: {

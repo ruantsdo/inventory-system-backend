@@ -5,6 +5,14 @@ export const GeoService = {
     return GeoRepository.findAllCities();
   },
 
+  async getCitiesByState(state: string) {
+    return GeoRepository.findCitiesByState(state);
+  },
+
+  async getAllStates() {
+    return GeoRepository.findAllStates();
+  },
+
   async getAllCitiesWithActiveFacilities() {
     return GeoRepository.findAllCitiesWithActiveFacilities();
   },

@@ -49,6 +49,26 @@ const actionCategoryMap: Record<AuditActionType, AuditCategory> = {
   USER_SENSITIVE_DATA_VIEWED: AuditCategory.SENSITIVE_ACCESS,
   PROFESSIONAL_DOC_EXPOSED: AuditCategory.SENSITIVE_ACCESS,
   FINANCIAL_COST_EXPOSED: AuditCategory.SENSITIVE_ACCESS,
+
+  MANUFACTURER_CREATED: AuditCategory.BUSINESS,
+  MANUFACTURER_UPDATED: AuditCategory.BUSINESS,
+  MANUFACTURER_DELETED: AuditCategory.BUSINESS,
+
+  SUPPLIER_CREATED: AuditCategory.BUSINESS,
+  SUPPLIER_UPDATED: AuditCategory.BUSINESS,
+  SUPPLIER_DELETED: AuditCategory.BUSINESS,
+
+  ITEM_TYPE_CREATED: AuditCategory.BUSINESS,
+  ITEM_TYPE_UPDATED: AuditCategory.BUSINESS,
+  ITEM_TYPE_DELETED: AuditCategory.BUSINESS,
+
+  ITEM_CREATED: AuditCategory.BUSINESS,
+  ITEM_UPDATED: AuditCategory.BUSINESS,
+  ITEM_DELETED: AuditCategory.BUSINESS,
+
+  BATCH_CREATED: AuditCategory.BUSINESS,
+  BATCH_UPDATED: AuditCategory.BUSINESS,
+  BATCH_DELETED: AuditCategory.BUSINESS,
 };
 
 export function getCategoryForAction(action: string): AuditCategory {

@@ -354,10 +354,16 @@ model Location {
 model Manufacturer {
   id              String    @id @default(uuid()) @db.Uuid
   name            String
+  tradeName       String?
   cnpj            String?
+  country         String    @default("BR")
+  website         String?
+  regulatoryCode  String?
   contact         Json?
+  address         Json?
   cityId          String?   @db.Uuid
   city            City?     @relation(fields: [cityId], references: [id], onDelete: SetNull)
+  isActive        Boolean   @default(true)
   createdByUserId String?   @db.Uuid
   updatedByUserId String?   @db.Uuid
   isDeleted       Boolean   @default(false)
@@ -370,18 +376,27 @@ model Manufacturer {
   batches Batch[]
 
   @@index([name])
+  @@index([tradeName])
   @@index([cityId])
   @@index([cnpj])
+  @@index([isActive])
 }
 
 model Supplier {
   id                  String    @id @default(uuid()) @db.Uuid
   name                String
+  tradeName           String?
   cnpj                String?
+  stateRegistration   String?
   contact             Json?
+  address             Json?
   cityId              String?   @db.Uuid
   city                City?     @relation(fields: [cityId], references: [id], onDelete: SetNull)
   defaultLeadTimeDays Int?
+  minOrderValue       Decimal?  @db.Decimal(14, 4)
+  paymentTerms        String?
+  notes               String?
+  isActive            Boolean   @default(true)
   createdByUserId     String?   @db.Uuid
   updatedByUserId     String?   @db.Uuid
   isDeleted           Boolean   @default(false)
@@ -393,8 +408,10 @@ model Supplier {
   batches Batch[]
 
   @@index([name])
+  @@index([tradeName])
   @@index([cityId])
   @@index([cnpj])
+  @@index([isActive])
 }
 
 //////////////////////////////////////////////////////

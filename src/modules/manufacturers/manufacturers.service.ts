@@ -45,8 +45,13 @@ export const manufacturerService = {
 
     const existingState: Record<string, unknown> = {
       name: existing.name,
+      tradeName: existing.tradeName,
       cnpj: existing.cnpj,
+      country: existing.country,
+      website: existing.website,
+      regulatoryCode: existing.regulatoryCode,
       cityId: existing.cityId,
+      isActive: existing.isActive,
     };
 
     return manufacturerRepository.update(id, data, existingState, userId);
@@ -67,8 +72,13 @@ export const manufacturerService = {
 
     const existingState: Record<string, unknown> = {
       name: existing.name,
+      tradeName: existing.tradeName,
       cnpj: existing.cnpj,
+      country: existing.country,
+      website: existing.website,
+      regulatoryCode: existing.regulatoryCode,
       cityId: existing.cityId,
+      isActive: existing.isActive,
     };
 
     return manufacturerRepository.softDelete(id, existingState, userId);

@@ -8,15 +8,31 @@ export const contactSchema = z
   })
   .optional();
 
+export const addressSchema = z
+  .object({
+    zipCode: z.string().optional(),
+    street: z.string().optional(),
+    number: z.string().optional(),
+    complement: z.string().optional(),
+    neighborhood: z.string().optional(),
+  })
+  .optional();
+
 export const createManufacturerSchema = z.object({
   name: z.string().min(2, "Nome deve ter no mínimo 2 caracteres"),
+  tradeName: z.string().optional(),
   cnpj: z
     .string()
     .transform((val) => val.replace(/\D/g, ""))
     .refine((val) => val.length === 0 || val.length === 14, "CNPJ deve ter 14 dígitos numéricos")
     .optional(),
+  country: z.string().min(2).max(3).default("BR").optional(),
+  website: z.string().url("URL inválida").or(z.literal("")).optional(),
+  regulatoryCode: z.string().optional(),
   contact: contactSchema,
+  address: addressSchema,
   cityId: z.string().uuid("ID de cidade inválido").optional(),
+  isActive: z.boolean().default(true).optional(),
 });
 
 export const updateManufacturerSchema = createManufacturerSchema.partial();
@@ -26,6 +42,11 @@ export const queryManufacturerSchema = z.object({
   limit: z.coerce.number().int().positive().max(100).default(20),
   search: z.string().optional(),
   cityId: z.string().uuid().optional(),
+  country: z.string().optional(),
+  isActive: z
+    .union([z.boolean(), z.enum(["true", "false"])])
+    .transform((val) => (typeof val === "boolean" ? val : val === "true"))
+    .optional(),
 });
 
 export type CreateManufacturerInput = z.infer<typeof createManufacturerSchema>;

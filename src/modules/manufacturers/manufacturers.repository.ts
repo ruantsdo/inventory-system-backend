@@ -9,7 +9,7 @@ import type {
 
 export const manufacturerRepository = {
   async findMany(query: QueryManufacturerInput) {
-    const { page, limit, search, cityId } = query;
+    const { page, limit, search, cityId, country, isActive } = query;
     const skip = (page - 1) * limit;
 
     const digitsOnly = search ? search.replace(/\D/g, "") : "";
@@ -17,6 +17,7 @@ export const manufacturerRepository = {
 
     if (search) {
       searchConditions.push({ name: { contains: search, mode: "insensitive" } });
+      searchConditions.push({ tradeName: { contains: search, mode: "insensitive" } });
       searchConditions.push({ cnpj: { contains: search } });
       if (digitsOnly && digitsOnly !== search) {
         searchConditions.push({ cnpj: { contains: digitsOnly } });
@@ -26,8 +27,11 @@ export const manufacturerRepository = {
     const where: Prisma.ManufacturerWhereInput = {
       isDeleted: false,
       ...(cityId && { cityId }),
+      ...(country && { country }),
+      ...(typeof isActive === "boolean" && { isActive }),
       ...(searchConditions.length > 0 && { OR: searchConditions }),
     };
+
     const [total, data] = await Promise.all([
       prisma.manufacturer.count({ where }),
       prisma.manufacturer.findMany({
@@ -67,9 +71,15 @@ export const manufacturerRepository = {
       const created = await tx.manufacturer.create({
         data: {
           name: data.name,
+          tradeName: data.tradeName || null,
           cnpj: data.cnpj || null,
+          country: data.country || "BR",
+          website: data.website || null,
+          regulatoryCode: data.regulatoryCode || null,
           contact: data.contact ? (data.contact as Prisma.InputJsonObject) : Prisma.DbNull,
+          address: data.address ? (data.address as Prisma.InputJsonObject) : Prisma.DbNull,
           cityId: data.cityId || null,
+          isActive: data.isActive !== undefined ? data.isActive : true,
           createdByUserId: createdByUserId || null,
         },
       });
@@ -82,8 +92,13 @@ export const manufacturerRepository = {
         action: AuditAction.MANUFACTURER_CREATED,
         after: {
           name: created.name,
+          tradeName: created.tradeName,
           cnpj: created.cnpj,
+          country: created.country,
+          website: created.website,
+          regulatoryCode: created.regulatoryCode,
           cityId: created.cityId,
+          isActive: created.isActive,
         },
       });
 
@@ -102,11 +117,19 @@ export const manufacturerRepository = {
         where: { id },
         data: {
           ...(data.name !== undefined && { name: data.name }),
+          ...(data.tradeName !== undefined && { tradeName: data.tradeName || null }),
           ...(data.cnpj !== undefined && { cnpj: data.cnpj || null }),
+          ...(data.country !== undefined && { country: data.country }),
+          ...(data.website !== undefined && { website: data.website || null }),
+          ...(data.regulatoryCode !== undefined && { regulatoryCode: data.regulatoryCode || null }),
           ...(data.contact !== undefined && {
             contact: data.contact ? (data.contact as Prisma.InputJsonObject) : Prisma.DbNull,
           }),
+          ...(data.address !== undefined && {
+            address: data.address ? (data.address as Prisma.InputJsonObject) : Prisma.DbNull,
+          }),
           ...(data.cityId !== undefined && { cityId: data.cityId || null }),
+          ...(data.isActive !== undefined && { isActive: data.isActive }),
           updatedByUserId: updatedByUserId || null,
         },
       });
@@ -120,8 +143,13 @@ export const manufacturerRepository = {
         before: existingState,
         after: {
           name: updated.name,
+          tradeName: updated.tradeName,
           cnpj: updated.cnpj,
+          country: updated.country,
+          website: updated.website,
+          regulatoryCode: updated.regulatoryCode,
           cityId: updated.cityId,
+          isActive: updated.isActive,
         },
       });
 

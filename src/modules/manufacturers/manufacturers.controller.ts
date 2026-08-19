@@ -1,10 +1,16 @@
 import type { NextFunction, Request, Response } from "express";
+import { z } from "zod";
 import {
   createManufacturerSchema,
   queryManufacturerSchema,
   updateManufacturerSchema,
 } from "./manufacturers.schema";
 import { manufacturerService } from "./manufacturers.service";
+
+const itemsQuerySchema = z.object({
+  page: z.coerce.number().int().positive().default(1),
+  limit: z.coerce.number().int().positive().max(100).default(20),
+});
 
 export async function getManufacturersController(req: Request, res: Response, next: NextFunction) {
   try {
@@ -83,8 +89,7 @@ export async function getManufacturerItemsController(
 ) {
   try {
     const id = req.params.id as string;
-    const page = req.query.page ? Number(req.query.page) : 1;
-    const limit = req.query.limit ? Number(req.query.limit) : 20;
+    const { page, limit } = itemsQuerySchema.parse(req.query);
     const result = await manufacturerService.getItems(id, page, limit);
     res.status(200).json({ status: "ok", ...result });
   } catch (error) {

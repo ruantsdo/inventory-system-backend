@@ -39,9 +39,27 @@ export const manufacturerRepository = {
         skip,
         take: limit,
         orderBy: { name: "asc" },
-        include: {
+        select: {
+          id: true,
+          name: true,
+          tradeName: true,
+          cnpj: true,
+          country: true,
+          website: true,
+          regulatoryCode: true,
+          contact: true,
+          address: true,
+          cityId: true,
+          isActive: true,
+          createdByUserId: true,
+          updatedByUserId: true,
+          createdAt: true,
+          updatedAt: true,
           city: {
             select: { id: true, name: true, state: true },
+          },
+          _count: {
+            select: { items: true, batches: true },
           },
         },
       }),

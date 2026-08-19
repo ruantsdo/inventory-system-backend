@@ -27,7 +27,16 @@ export const createManufacturerSchema = z.object({
     .refine((val) => val.length === 0 || val.length === 14, "CNPJ deve ter 14 dígitos numéricos")
     .optional(),
   country: z.string().min(2).max(3).default("BR").optional(),
-  website: z.string().url("URL inválida").or(z.literal("")).optional(),
+  website: z
+    .string()
+    .transform((val) => {
+      const trimmed = val.trim();
+      if (!trimmed) return trimmed;
+      if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) return trimmed;
+      return `https://${trimmed}`;
+    })
+    .pipe(z.string().url("URL inválida").or(z.literal("")))
+    .optional(),
   regulatoryCode: z.string().optional(),
   contact: contactSchema,
   address: addressSchema,
@@ -39,7 +48,7 @@ export const updateManufacturerSchema = createManufacturerSchema.partial();
 
 export const queryManufacturerSchema = z.object({
   page: z.coerce.number().int().positive().default(1),
-  limit: z.coerce.number().int().positive().max(100).default(20),
+  limit: z.coerce.number().int().positive().max(1000).default(1000),
   search: z.string().optional(),
   cityId: z.string().uuid().optional(),
   country: z.string().optional(),

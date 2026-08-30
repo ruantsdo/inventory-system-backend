@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from "express";
 import { z } from "zod";
 import {
   createManufacturerSchema,
+  deepSearchManufacturerSchema,
   queryManufacturerSchema,
   updateManufacturerSchema,
 } from "./manufacturers.schema";
@@ -16,6 +17,20 @@ export async function getManufacturersController(req: Request, res: Response, ne
   try {
     const query = queryManufacturerSchema.parse(req.query);
     const result = await manufacturerService.getAll(query);
+    res.status(200).json({ status: "ok", ...result });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function deepSearchManufacturersController(
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    const query = deepSearchManufacturerSchema.parse(req.query);
+    const result = await manufacturerService.deepSearch(query);
     res.status(200).json({ status: "ok", ...result });
   } catch (error) {
     next(error);

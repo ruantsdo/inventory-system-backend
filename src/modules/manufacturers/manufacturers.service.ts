@@ -2,6 +2,7 @@ import { badRequest, conflict, notFound } from "../../shared/errors/AppError";
 import { manufacturerRepository } from "./manufacturers.repository";
 import type {
   CreateManufacturerInput,
+  DeepSearchManufacturerInput,
   QueryManufacturerInput,
   UpdateManufacturerInput,
 } from "./manufacturers.schema";
@@ -9,6 +10,10 @@ import type {
 export const manufacturerService = {
   async getAll(query: QueryManufacturerInput) {
     return manufacturerRepository.findMany(query);
+  },
+
+  async deepSearch(query: DeepSearchManufacturerInput) {
+    return manufacturerRepository.deepSearch(query);
   },
 
   async getById(id: string) {
@@ -47,6 +52,7 @@ export const manufacturerService = {
       name: existing.name,
       tradeName: existing.tradeName,
       cnpj: existing.cnpj,
+      stateRegistration: existing.stateRegistration,
       country: existing.country,
       website: existing.website,
       regulatoryCode: existing.regulatoryCode,
@@ -74,6 +80,7 @@ export const manufacturerService = {
       name: existing.name,
       tradeName: existing.tradeName,
       cnpj: existing.cnpj,
+      stateRegistration: existing.stateRegistration,
       country: existing.country,
       website: existing.website,
       regulatoryCode: existing.regulatoryCode,

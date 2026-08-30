@@ -228,43 +228,52 @@ export interface DetailAuditOutput extends AuditOutput {
   after: Record<string, unknown>;
 }
 
-export interface ManufacturerContactPayload {
-  email?: string | undefined;
-  phone?: string | undefined;
-  contactPerson?: string | undefined;
+// COMMON SUPPLY CHAIN CONTACT & ADDRESS
+
+export interface ContactPayload {
+  email?: string | null | undefined;
+  phone?: string | null | undefined;
+  contactPerson?: string | null | undefined;
 }
 
-export interface ManufacturerAddressPayload {
-  zipCode?: string | undefined;
-  street?: string | undefined;
-  number?: string | undefined;
-  complement?: string | undefined;
-  neighborhood?: string | undefined;
+export interface AddressPayload {
+  zipCode?: string | null | undefined;
+  street?: string | null | undefined;
+  number?: string | null | undefined;
+  complement?: string | null | undefined;
+  neighborhood?: string | null | undefined;
 }
+
+// MANUFACTURERS
+
+export type ManufacturerContactPayload = ContactPayload;
+export type ManufacturerAddressPayload = AddressPayload;
 
 export interface CreateManufacturerPayload {
   name: string;
-  tradeName?: string | undefined;
-  cnpj?: string | undefined;
+  tradeName?: string | null | undefined;
+  cnpj?: string | null | undefined;
+  stateRegistration?: string | null | undefined;
   country?: string | undefined;
-  website?: string | undefined;
-  regulatoryCode?: string | undefined;
-  contact?: ManufacturerContactPayload | undefined;
-  address?: ManufacturerAddressPayload | undefined;
-  cityId?: string | undefined;
+  website?: string | null | undefined;
+  regulatoryCode?: string | null | undefined;
+  contact?: ManufacturerContactPayload | null | undefined;
+  address?: ManufacturerAddressPayload | null | undefined;
+  cityId?: string | null | undefined;
   isActive?: boolean | undefined;
 }
 
 export interface UpdateManufacturerPayload {
   name?: string | undefined;
-  tradeName?: string | undefined;
-  cnpj?: string | undefined;
+  tradeName?: string | null | undefined;
+  cnpj?: string | null | undefined;
+  stateRegistration?: string | null | undefined;
   country?: string | undefined;
-  website?: string | undefined;
-  regulatoryCode?: string | undefined;
-  contact?: ManufacturerContactPayload | undefined;
-  address?: ManufacturerAddressPayload | undefined;
-  cityId?: string | undefined;
+  website?: string | null | undefined;
+  regulatoryCode?: string | null | undefined;
+  contact?: ManufacturerContactPayload | null | undefined;
+  address?: ManufacturerAddressPayload | null | undefined;
+  cityId?: string | null | undefined;
   isActive?: boolean | undefined;
 }
 
@@ -273,6 +282,7 @@ export interface ManufacturerOutput {
   name: string;
   tradeName: string | null;
   cnpj: string | null;
+  stateRegistration: string | null;
   country: string;
   website: string | null;
   regulatoryCode: string | null;
@@ -296,6 +306,30 @@ export interface PaginatedManufacturersOutput {
   data: ManufacturerOutput[];
 }
 
+export interface QueryManufacturerPayload {
+  page?: number | undefined;
+  limit?: number | undefined;
+  search?: string | undefined;
+  cityId?: string | undefined;
+  country?: string | undefined;
+  isActive?: boolean | undefined;
+  sortBy?: "name" | "tradeName" | "createdAt" | undefined;
+  sortOrder?: "asc" | "desc" | undefined;
+}
+
+export interface DeepSearchManufacturerPayload {
+  page?: number | undefined;
+  limit?: number | undefined;
+  query?: string | undefined;
+  name?: string | undefined;
+  cnpj?: string | undefined;
+  cityId?: string | undefined;
+  country?: string | undefined;
+  isActive?: boolean | undefined;
+  sortBy?: "name" | "tradeName" | "createdAt" | undefined;
+  sortOrder?: "asc" | "desc" | undefined;
+}
+
 export interface ManufacturerItemOutput {
   id: ID;
   identifier: string;
@@ -317,4 +351,126 @@ export interface PaginatedManufacturerItemsOutput {
   limit: number;
   totalPages: number;
   data: ManufacturerItemOutput[];
+}
+
+// SUPPLIERS
+
+export type SupplierContactPayload = ContactPayload;
+export type SupplierAddressPayload = AddressPayload;
+
+export interface CreateSupplierPayload {
+  name: string;
+  tradeName?: string | null | undefined;
+  cnpj?: string | null | undefined;
+  stateRegistration?: string | null | undefined;
+  country?: string | undefined;
+  website?: string | null | undefined;
+  regulatoryCode?: string | null | undefined;
+  contact?: SupplierContactPayload | null | undefined;
+  address?: SupplierAddressPayload | null | undefined;
+  cityId?: string | null | undefined;
+  defaultLeadTimeDays?: number | null | undefined;
+  minOrderValue?: number | null | undefined;
+  paymentTerms?: string | null | undefined;
+  notes?: string | null | undefined;
+  isActive?: boolean | undefined;
+}
+
+export interface UpdateSupplierPayload {
+  name?: string | undefined;
+  tradeName?: string | null | undefined;
+  cnpj?: string | null | undefined;
+  stateRegistration?: string | null | undefined;
+  country?: string | undefined;
+  website?: string | null | undefined;
+  regulatoryCode?: string | null | undefined;
+  contact?: SupplierContactPayload | null | undefined;
+  address?: SupplierAddressPayload | null | undefined;
+  cityId?: string | null | undefined;
+  defaultLeadTimeDays?: number | null | undefined;
+  minOrderValue?: number | null | undefined;
+  paymentTerms?: string | null | undefined;
+  notes?: string | null | undefined;
+  isActive?: boolean | undefined;
+}
+
+export interface SupplierOutput {
+  id: ID;
+  name: string;
+  tradeName: string | null;
+  cnpj: string | null;
+  stateRegistration: string | null;
+  country: string;
+  website: string | null;
+  regulatoryCode: string | null;
+  contact: SupplierContactPayload | null;
+  address: SupplierAddressPayload | null;
+  cityId: string | null;
+  city?: { id: ID; name: string; state: string | null } | null;
+  defaultLeadTimeDays: number | null;
+  minOrderValue: number | string | null;
+  paymentTerms: string | null;
+  notes: string | null;
+  isActive: boolean;
+  createdByUserId?: string | null;
+  updatedByUserId?: string | null;
+  createdAt: string | Date;
+  updatedAt: string | Date;
+  _count?: { items: number; batches: number };
+}
+
+export interface PaginatedSuppliersOutput {
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+  data: SupplierOutput[];
+}
+
+export interface QuerySupplierPayload {
+  page?: number | undefined;
+  limit?: number | undefined;
+  search?: string | undefined;
+  cityId?: string | undefined;
+  country?: string | undefined;
+  isActive?: boolean | undefined;
+  sortBy?: "name" | "tradeName" | "createdAt" | "defaultLeadTimeDays" | "minOrderValue" | undefined;
+  sortOrder?: "asc" | "desc" | undefined;
+}
+
+export interface DeepSearchSupplierPayload {
+  page?: number | undefined;
+  limit?: number | undefined;
+  query?: string | undefined;
+  name?: string | undefined;
+  cnpj?: string | undefined;
+  cityId?: string | undefined;
+  country?: string | undefined;
+  isActive?: boolean | undefined;
+  sortBy?: "name" | "tradeName" | "createdAt" | "defaultLeadTimeDays" | "minOrderValue" | undefined;
+  sortOrder?: "asc" | "desc" | undefined;
+}
+
+export interface SupplierItemOutput {
+  id: ID;
+  identifier: string;
+  gtin: string | null;
+  name: string;
+  description: string | null;
+  unitOfMeasurement: string;
+  unitSize?: number | string | null | undefined;
+  isActive: boolean;
+  itemTypeId: string | null;
+  itemType?: { id: ID; slug: string; title: string } | null;
+  manufacturer?: { id: ID; name: string; tradeName: string | null } | null;
+  createdAt: string | Date;
+  updatedAt: string | Date;
+}
+
+export interface PaginatedSupplierItemsOutput {
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+  data: SupplierItemOutput[];
 }

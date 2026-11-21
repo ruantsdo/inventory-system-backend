@@ -31,8 +31,9 @@ export async function resolveActiveFacility(
     }
 
     const isSuperUser = await checkIfSuperUser(user.id);
+    const isGlobalUser = isSuperUser || user.facilitiesNames.length === 0;
 
-    if (isSuperUser && facilityId === "ALL") {
+    if (isGlobalUser && facilityId === "ALL") {
       req.user = { ...user, activeFacilityId: facilityId };
       updateRequestContext({
         facilityId: undefined,
@@ -66,8 +67,6 @@ export async function resolveActiveFacility(
     }
 
     if (!isSuperUser) {
-      const isGlobalUser = user.facilitiesNames.length === 0;
-
       if (!isGlobalUser) {
         const userFacility = await prisma.userRoleFacilityScope.findFirst({
           where: {

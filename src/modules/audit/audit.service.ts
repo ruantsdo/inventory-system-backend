@@ -1,7 +1,11 @@
 import type { AuditCategory, AuditSeverity } from "@/generated/prisma/enums";
-import { AuditRepository } from "./audit.repository";
+import { type AuditFindManyQuery, AuditRepository } from "./audit.repository";
 
 export const AuditService = {
+  async getAudits(query: AuditFindManyQuery) {
+    return AuditRepository.findMany(query);
+  },
+
   async getFirstOneThousand(page: number) {
     return AuditRepository.findFirstOneThousand(page);
   },

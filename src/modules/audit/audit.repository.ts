@@ -33,7 +33,7 @@ const detailSelect = {
   after: true,
 };
 
-const defaultPageSize = 1000;
+const defaultPageSize = 50;
 const paginationConfig = (page: number) => {
   const safePage = Math.max(1, page || 1);
   return {
@@ -46,46 +46,47 @@ const defaultOrderBy = {
   createdAt: "desc" as const,
 };
 
+export interface AuditFindManyQuery {
+  page: number;
+  action?: string | undefined;
+  category?: AuditCategory | undefined;
+  severity?: AuditSeverity | undefined;
+}
+
 export const AuditRepository = {
-  async findFirstOneThousand(page: number) {
+  async findMany(query: AuditFindManyQuery) {
+    const where: {
+      action?: string;
+      category?: AuditCategory;
+      severity?: AuditSeverity;
+    } = {};
+
+    if (query.action) where.action = query.action;
+    if (query.category) where.category = query.category;
+    if (query.severity) where.severity = query.severity;
+
     return prisma.auditEvent.findMany({
-      ...paginationConfig(page),
+      ...paginationConfig(query.page),
+      where,
       select: defaultSelect,
       orderBy: defaultOrderBy,
     });
+  },
+
+  async findFirstOneThousand(page: number) {
+    return this.findMany({ page });
   },
 
   async getByAction(action: string, page: number) {
-    return prisma.auditEvent.findMany({
-      ...paginationConfig(page),
-      where: {
-        action,
-      },
-      select: defaultSelect,
-      orderBy: defaultOrderBy,
-    });
+    return this.findMany({ page, action });
   },
 
   async getByCategory(category: AuditCategory, page: number) {
-    return prisma.auditEvent.findMany({
-      ...paginationConfig(page),
-      where: {
-        category,
-      },
-      select: defaultSelect,
-      orderBy: defaultOrderBy,
-    });
+    return this.findMany({ page, category });
   },
 
   async getBySeverity(severity: AuditSeverity, page: number) {
-    return prisma.auditEvent.findMany({
-      ...paginationConfig(page),
-      where: {
-        severity,
-      },
-      select: defaultSelect,
-      orderBy: defaultOrderBy,
-    });
+    return this.findMany({ page, severity });
   },
 
   async detailAuditEvent(id: string) {

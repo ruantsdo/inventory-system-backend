@@ -1,4 +1,5 @@
 import { badRequest, conflict, notFound } from "../../shared/errors/AppError";
+import { pick } from "../../shared/utils/extractors";
 import { manufacturerRepository } from "./manufacturers.repository";
 import type {
   CreateManufacturerInput,
@@ -6,6 +7,18 @@ import type {
   QueryManufacturerInput,
   UpdateManufacturerInput,
 } from "./manufacturers.schema";
+
+const manufacturerStateKeys = [
+  "name",
+  "tradeName",
+  "cnpj",
+  "stateRegistration",
+  "country",
+  "website",
+  "regulatoryCode",
+  "cityId",
+  "isActive",
+] as const;
 
 export const manufacturerService = {
   async getAll(query: QueryManufacturerInput) {
@@ -48,17 +61,7 @@ export const manufacturerService = {
       }
     }
 
-    const existingState: Record<string, unknown> = {
-      name: existing.name,
-      tradeName: existing.tradeName,
-      cnpj: existing.cnpj,
-      stateRegistration: existing.stateRegistration,
-      country: existing.country,
-      website: existing.website,
-      regulatoryCode: existing.regulatoryCode,
-      cityId: existing.cityId,
-      isActive: existing.isActive,
-    };
+    const existingState = pick(existing, manufacturerStateKeys);
 
     return manufacturerRepository.update(id, data, existingState, userId);
   },
@@ -76,17 +79,7 @@ export const manufacturerService = {
       );
     }
 
-    const existingState: Record<string, unknown> = {
-      name: existing.name,
-      tradeName: existing.tradeName,
-      cnpj: existing.cnpj,
-      stateRegistration: existing.stateRegistration,
-      country: existing.country,
-      website: existing.website,
-      regulatoryCode: existing.regulatoryCode,
-      cityId: existing.cityId,
-      isActive: existing.isActive,
-    };
+    const existingState = pick(existing, manufacturerStateKeys);
 
     return manufacturerRepository.softDelete(id, existingState, userId);
   },

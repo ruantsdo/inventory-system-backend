@@ -54,7 +54,7 @@ export const updateManufacturerSchema = createManufacturerSchema.partial();
 
 export const queryManufacturerSchema = z.object({
   page: z.coerce.number().int().positive().default(1),
-  limit: z.coerce.number().int().positive().max(1000).default(1000),
+  limit: z.coerce.number().int().positive().max(100).default(20),
   search: z.string().optional(),
   cityId: z.string().uuid().optional(),
   country: z.string().optional(),
@@ -68,7 +68,7 @@ export const queryManufacturerSchema = z.object({
 
 export const deepSearchManufacturerSchema = z.object({
   page: z.coerce.number().int().positive().default(1),
-  limit: z.coerce.number().int().positive().max(1000).default(1000),
+  limit: z.coerce.number().int().positive().max(100).default(20),
   query: z.string().optional(),
   name: z.string().optional(),
   cnpj: z.string().optional(),

@@ -90,15 +90,4 @@ export const GeoRepository = {
       orderBy: [{ state: "asc" }, { name: "asc" }],
     });
   },
-
-  async findActiveFacilitiesByCity(cityId: string) {
-    return prisma.facility.findMany({
-      where: {
-        cityId,
-        isActive: true,
-        isDeleted: false,
-      },
-      orderBy: { name: "asc" },
-    });
-  },
 };

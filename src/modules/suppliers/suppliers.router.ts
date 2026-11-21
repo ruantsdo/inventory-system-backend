@@ -14,12 +14,12 @@ import {
 
 const router = Router();
 
-router.use(authenticate, resolveActiveFacility, authorize("suppliers.view"));
+router.use(authenticate, resolveActiveFacility);
 
-router.get("/", getSuppliersController);
-router.get("/search", deepSearchSuppliersController);
-router.get("/:id", getSupplierByIdController);
-router.get("/:id/items", getSupplierItemsController);
+router.get("/", authorize("suppliers.view"), getSuppliersController);
+router.get("/search", authorize("suppliers.view"), deepSearchSuppliersController);
+router.get("/:id", authorize("suppliers.view"), getSupplierByIdController);
+router.get("/:id/items", authorize("suppliers.view"), getSupplierItemsController);
 router.post("/", authorize("suppliers.create"), createSupplierController);
 router.put("/:id", authorize("suppliers.update"), updateSupplierController);
 router.delete("/:id", authorize("suppliers.delete"), deleteSupplierController);

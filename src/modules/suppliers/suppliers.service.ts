@@ -1,4 +1,5 @@
 import { badRequest, conflict, notFound } from "../../shared/errors/AppError";
+import { pick } from "../../shared/utils/extractors";
 import { supplierRepository } from "./suppliers.repository";
 import type {
   CreateSupplierInput,
@@ -6,6 +7,21 @@ import type {
   QuerySupplierInput,
   UpdateSupplierInput,
 } from "./suppliers.schema";
+
+const supplierStateKeys = [
+  "name",
+  "tradeName",
+  "cnpj",
+  "stateRegistration",
+  "country",
+  "website",
+  "regulatoryCode",
+  "cityId",
+  "defaultLeadTimeDays",
+  "paymentTerms",
+  "notes",
+  "isActive",
+] as const;
 
 export const supplierService = {
   async getAll(query: QuerySupplierInput) {
@@ -48,20 +64,9 @@ export const supplierService = {
       }
     }
 
-    const existingState: Record<string, unknown> = {
-      name: existing.name,
-      tradeName: existing.tradeName,
-      cnpj: existing.cnpj,
-      stateRegistration: existing.stateRegistration,
-      country: existing.country,
-      website: existing.website,
-      regulatoryCode: existing.regulatoryCode,
-      cityId: existing.cityId,
-      defaultLeadTimeDays: existing.defaultLeadTimeDays,
+    const existingState = {
+      ...pick(existing, supplierStateKeys),
       minOrderValue: existing.minOrderValue?.toString(),
-      paymentTerms: existing.paymentTerms,
-      notes: existing.notes,
-      isActive: existing.isActive,
     };
 
     return supplierRepository.update(id, data, existingState, userId);
@@ -80,20 +85,9 @@ export const supplierService = {
       );
     }
 
-    const existingState: Record<string, unknown> = {
-      name: existing.name,
-      tradeName: existing.tradeName,
-      cnpj: existing.cnpj,
-      stateRegistration: existing.stateRegistration,
-      country: existing.country,
-      website: existing.website,
-      regulatoryCode: existing.regulatoryCode,
-      cityId: existing.cityId,
-      defaultLeadTimeDays: existing.defaultLeadTimeDays,
+    const existingState = {
+      ...pick(existing, supplierStateKeys),
       minOrderValue: existing.minOrderValue?.toString(),
-      paymentTerms: existing.paymentTerms,
-      notes: existing.notes,
-      isActive: existing.isActive,
     };
 
     return supplierRepository.softDelete(id, existingState, userId);

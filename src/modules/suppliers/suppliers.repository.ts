@@ -8,11 +8,40 @@ import type {
   UpdateSupplierInput,
 } from "./suppliers.schema";
 
+const defaultSupplierSelect = {
+  id: true,
+  name: true,
+  tradeName: true,
+  cnpj: true,
+  stateRegistration: true,
+  country: true,
+  website: true,
+  regulatoryCode: true,
+  contact: true,
+  address: true,
+  cityId: true,
+  defaultLeadTimeDays: true,
+  minOrderValue: true,
+  paymentTerms: true,
+  notes: true,
+  isActive: true,
+  createdByUserId: true,
+  updatedByUserId: true,
+  createdAt: true,
+  updatedAt: true,
+  city: {
+    select: { id: true, name: true, state: true },
+  },
+  _count: {
+    select: { items: true, batches: true },
+  },
+} as const;
+
 export const supplierRepository = {
   async findMany(query: QuerySupplierInput) {
     const {
       page = 1,
-      limit = 1000,
+      limit = 20,
       search,
       cityId,
       country,
@@ -53,34 +82,7 @@ export const supplierRepository = {
         skip,
         take: limit,
         orderBy,
-        select: {
-          id: true,
-          name: true,
-          tradeName: true,
-          cnpj: true,
-          stateRegistration: true,
-          country: true,
-          website: true,
-          regulatoryCode: true,
-          contact: true,
-          address: true,
-          cityId: true,
-          defaultLeadTimeDays: true,
-          minOrderValue: true,
-          paymentTerms: true,
-          notes: true,
-          isActive: true,
-          createdByUserId: true,
-          updatedByUserId: true,
-          createdAt: true,
-          updatedAt: true,
-          city: {
-            select: { id: true, name: true, state: true },
-          },
-          _count: {
-            select: { items: true, batches: true },
-          },
-        },
+        select: defaultSupplierSelect,
       }),
     ]);
 
@@ -90,7 +92,7 @@ export const supplierRepository = {
   async deepSearch(query: DeepSearchSupplierInput) {
     const {
       page = 1,
-      limit = 1000,
+      limit = 20,
       query: searchTerm,
       name,
       cnpj,
@@ -171,34 +173,7 @@ export const supplierRepository = {
         skip,
         take: limit,
         orderBy,
-        select: {
-          id: true,
-          name: true,
-          tradeName: true,
-          cnpj: true,
-          stateRegistration: true,
-          country: true,
-          website: true,
-          regulatoryCode: true,
-          contact: true,
-          address: true,
-          cityId: true,
-          defaultLeadTimeDays: true,
-          minOrderValue: true,
-          paymentTerms: true,
-          notes: true,
-          isActive: true,
-          createdByUserId: true,
-          updatedByUserId: true,
-          createdAt: true,
-          updatedAt: true,
-          city: {
-            select: { id: true, name: true, state: true },
-          },
-          _count: {
-            select: { items: true, batches: true },
-          },
-        },
+        select: defaultSupplierSelect,
       }),
     ]);
 

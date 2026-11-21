@@ -40,3 +40,5 @@ src/generated/
 .claude/
 .cursor/
 .gemini/
+AGENTS.md
+skills-lock.json

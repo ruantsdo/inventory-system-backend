@@ -33,6 +33,18 @@ const suppliersPermissions: PermissionSeed[] = [
     description: "Permite reativar fornecedores removidos.",
     scopeMode: PermissionScopeMode.GLOBAL,
   },
+  {
+    name: "suppliers.activate",
+    displayName: "Ativar fornecedores",
+    description: "Permite ativar fornecedores inativos.",
+    scopeMode: PermissionScopeMode.GLOBAL,
+  },
+  {
+    name: "suppliers.deactivate",
+    displayName: "Desativar fornecedores",
+    description: "Permite desativar fornecedores ativos.",
+    scopeMode: PermissionScopeMode.GLOBAL,
+  },
 ];
 
 export async function seedSuppliersPermissions(prisma: PrismaClient) {

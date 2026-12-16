@@ -41,6 +41,10 @@ export const supplierService = {
   },
 
   async create(data: CreateSupplierInput, userId: string) {
+    if (data.cityId && !(await supplierRepository.cityExists(data.cityId))) {
+      throw notFound("Cidade não encontrada.", "Cidade não existe");
+    }
+
     if (data.cnpj) {
       const existing = await supplierRepository.findByCnpj(data.cnpj);
       if (existing) {
@@ -55,6 +59,10 @@ export const supplierService = {
     const existing = await supplierRepository.findById(id);
     if (!existing) {
       throw notFound("Fornecedor não encontrado.", "Fornecedor não existe");
+    }
+
+    if (data.cityId && !(await supplierRepository.cityExists(data.cityId))) {
+      throw notFound("Cidade não encontrada.", "Cidade não existe");
     }
 
     if (data.cnpj && data.cnpj !== existing.cnpj) {
@@ -93,6 +101,43 @@ export const supplierService = {
     return supplierRepository.softDelete(id, existingState, userId);
   },
 
+  async restore(id: string, userId: string) {
+    const existing = await supplierRepository.findById(id, true);
+    if (!existing) {
+      throw notFound("Fornecedor não encontrado.", "Fornecedor não existe");
+    }
+
+    if (!existing.isDeleted) {
+      throw badRequest("Este fornecedor não está excluído.", "Operação Inválida");
+    }
+
+    if (existing.cnpj) {
+      const duplicateCnpj = await supplierRepository.findByCnpj(existing.cnpj);
+      if (duplicateCnpj && duplicateCnpj.id !== id) {
+        throw conflict(
+          "Já existe outro fornecedor ativo cadastrado com este CNPJ.",
+          "CNPJ Duplicado"
+        );
+      }
+    }
+
+    const existingState = {
+      ...pick(existing, supplierStateKeys),
+      minOrderValue: existing.minOrderValue?.toString(),
+      isDeleted: existing.isDeleted,
+    };
+
+    return supplierRepository.restore(id, existingState, userId);
+  },
+
+  async activate(id: string, userId: string) {
+    return setSupplierActiveStatus(id, true, userId);
+  },
+
+  async deactivate(id: string, userId: string) {
+    return setSupplierActiveStatus(id, false, userId);
+  },
+
   async getItems(id: string, page = 1, limit = 20) {
     const existing = await supplierRepository.findById(id);
     if (!existing) {
@@ -101,3 +146,24 @@ export const supplierService = {
     return supplierRepository.findItemsBySupplierId(id, page, limit);
   },
 };
+
+async function setSupplierActiveStatus(id: string, isActive: boolean, userId: string) {
+  const existing = await supplierRepository.findById(id);
+  if (!existing) {
+    throw notFound("Fornecedor não encontrado.", "Fornecedor não existe");
+  }
+
+  if (existing.isActive === isActive) {
+    throw badRequest(
+      isActive ? "Este fornecedor já está ativo." : "Este fornecedor já está inativo.",
+      "Operação Inválida"
+    );
+  }
+
+  const existingState = {
+    ...pick(existing, supplierStateKeys),
+    minOrderValue: existing.minOrderValue?.toString(),
+  };
+
+  return supplierRepository.setActiveStatus(id, isActive, existingState, userId);
+}

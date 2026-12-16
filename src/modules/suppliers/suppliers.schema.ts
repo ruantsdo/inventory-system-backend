@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+export const supplierIdParamSchema = z.object({
+  id: z.string().uuid("ID de fornecedor inválido"),
+});
+
 export const contactSchema = z
   .object({
     email: z.string().email("E-mail inválido").or(z.literal("")).nullable().optional(),
@@ -75,6 +79,10 @@ export const querySupplierSchema = z.object({
     .union([z.boolean(), z.enum(["true", "false"])])
     .transform((val) => (typeof val === "boolean" ? val : val === "true"))
     .optional(),
+  includeDeleted: z
+    .union([z.boolean(), z.enum(["true", "false"])])
+    .transform((val) => (typeof val === "boolean" ? val : val === "true"))
+    .optional(),
   sortBy: z
     .enum(["name", "tradeName", "createdAt", "defaultLeadTimeDays", "minOrderValue"])
     .default("name")
@@ -94,6 +102,10 @@ export const deepSearchSupplierSchema = z.object({
     .union([z.boolean(), z.enum(["true", "false"])])
     .transform((val) => (typeof val === "boolean" ? val : val === "true"))
     .optional(),
+  includeDeleted: z
+    .union([z.boolean(), z.enum(["true", "false"])])
+    .transform((val) => (typeof val === "boolean" ? val : val === "true"))
+    .optional(),
   sortBy: z
     .enum(["name", "tradeName", "createdAt", "defaultLeadTimeDays", "minOrderValue"])
     .default("name")
@@ -101,6 +113,7 @@ export const deepSearchSupplierSchema = z.object({
   sortOrder: z.enum(["asc", "desc"]).default("asc").optional(),
 });
 
+export type SupplierIdParam = z.infer<typeof supplierIdParamSchema>;
 export type CreateSupplierInput = z.infer<typeof createSupplierSchema>;
 export type UpdateSupplierInput = z.infer<typeof updateSupplierSchema>;
 export type QuerySupplierInput = z.infer<typeof querySupplierSchema>;

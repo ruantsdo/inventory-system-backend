@@ -5,8 +5,12 @@ import { PrismaClient } from "../src/generated/prisma/client";
 import { seedAdmin } from "./seeds/admin.seed";
 import { seedCity } from "./seeds/city.seed";
 import { seedFacilities } from "./seeds/facilities.seed";
+import { seedItemTypes } from "./seeds/itemTypes.seed";
+import { seedItems } from "./seeds/items.seed";
+import { seedManufacturers } from "./seeds/manufacturers.seed";
 import { seedPermissions } from "./seeds/permissions";
 import { seedRoles } from "./seeds/roles.seed";
+import { seedSuppliers } from "./seeds/suppliers.seed";
 
 const connectionString = process.env.DATABASE_URL;
 
@@ -35,7 +39,12 @@ async function main() {
     throw new Error("ADMIN role not found after seeding roles");
   }
 
-  await seedAdmin(prisma, adminRole.id, city);
+  await seedAdmin(prisma, adminRole.id);
+
+  const manufacturerIds = await seedManufacturers(prisma, city.id);
+  const supplierIds = await seedSuppliers(prisma, city.id);
+  const itemTypeIds = await seedItemTypes(prisma);
+  await seedItems(prisma, { itemTypeIds, manufacturerIds, supplierIds });
 
   console.log("Seed completed successfully.");
 }

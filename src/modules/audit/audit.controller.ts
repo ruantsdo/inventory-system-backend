@@ -1,52 +1,59 @@
-import type { AuditCategory, AuditSeverity } from "@/generated/prisma/enums";
+import { AuditCategory, AuditSeverity } from "@/generated/prisma/enums";
 import type { NextFunction, Request, Response } from "express";
+import { z } from "zod";
 import { AuditService } from "./audit.service";
+
+const auditQuerySchema = z.object({
+  page: z.coerce.number().int().positive().default(1),
+  action: z.string().optional(),
+  category: z.nativeEnum(AuditCategory).optional(),
+  severity: z.nativeEnum(AuditSeverity).optional(),
+});
+
+export async function getAuditsController(
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    const query = auditQuerySchema.parse(req.query);
+    const auditEvents = await AuditService.getAudits(query);
+    res.status(200).json({ status: "ok", auditEvents });
+  } catch (error) {
+    next(error);
+  }
+}
 
 export async function getFirstOneThousandController(
   req: Request,
   res: Response,
   next: NextFunction
 ) {
-  try {
-    const page = Number(req.query.page) || 1;
-    const auditEvents = await AuditService.getFirstOneThousand(page);
-    res.status(200).json({ status: "ok", auditEvents });
-  } catch (error) {
-    next(error);
-  }
+  return getAuditsController(req, res, next);
 }
 
-export async function getByActionController(req: Request, res: Response, next: NextFunction) {
-  try {
-    const page = Number(req.query.page) || 1;
-    const action = req.query.action as string;
-    const auditEvents = await AuditService.getByAction(action, page);
-    res.status(200).json({ status: "ok", auditEvents });
-  } catch (error) {
-    next(error);
-  }
+export async function getByActionController(
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
+  return getAuditsController(req, res, next);
 }
 
-export async function getByCategoryController(req: Request, res: Response, next: NextFunction) {
-  try {
-    const page = Number(req.query.page) || 1;
-    const category = req.query.category as AuditCategory;
-    const auditEvents = await AuditService.getByCategory(category, page);
-    res.status(200).json({ status: "ok", auditEvents });
-  } catch (error) {
-    next(error);
-  }
+export async function getByCategoryController(
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
+  return getAuditsController(req, res, next);
 }
 
-export async function getBySeverityController(req: Request, res: Response, next: NextFunction) {
-  try {
-    const page = Number(req.query.page) || 1;
-    const severity = req.query.severity as AuditSeverity;
-    const auditEvents = await AuditService.getBySeverity(severity, page);
-    res.status(200).json({ status: "ok", auditEvents });
-  } catch (error) {
-    next(error);
-  }
+export async function getBySeverityController(
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
+  return getAuditsController(req, res, next);
 }
 
 export async function getDetailAuditEventController(

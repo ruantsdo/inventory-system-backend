@@ -12,7 +12,7 @@ export const resetPasswordFirstStepSchema = z.object({
     .transform((val) => val.replace(/\D/g, ""))
     .refine((val) => val.length === 11, "CPF must be at least 11 characters"),
 
-  email: z.email("Invalid email").min(1, "Email is required"),
+  email: z.string().email("Invalid email").min(1, "Email is required"),
 
   birthDate: z
     .string()

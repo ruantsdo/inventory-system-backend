@@ -35,7 +35,7 @@ async function main() {
     throw new Error("ADMIN role not found after seeding roles");
   }
 
-  await seedAdmin(prisma, adminRole.id);
+  await seedAdmin(prisma, adminRole.id, city);
 
   console.log("Seed completed successfully.");
 }

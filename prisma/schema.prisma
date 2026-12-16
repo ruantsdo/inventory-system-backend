@@ -352,44 +352,77 @@ model Location {
 //////////////////////////////////////////////////////
 
 model Manufacturer {
-  id        String @id @default(uuid()) @db.Uuid
-  name      String
-  cnpj      String?
-  contact   Json?
-  cityId    String? @db.Uuid
-  city      City?   @relation(fields: [cityId], references: [id], onDelete: SetNull)
-  createdAt DateTime @default(now()) @db.Timestamptz
-  updatedAt DateTime @updatedAt @db.Timestamptz
+  id                String    @id @default(uuid()) @db.Uuid
+  name              String
+  tradeName         String?
+  cnpj              String?
+  stateRegistration String?
+  country           String    @default("BR")
+  website           String?
+  regulatoryCode    String?
+  contact           Json?
+  address           Json?
+  cityId            String?   @db.Uuid
+  city              City?     @relation(fields: [cityId], references: [id], onDelete: SetNull)
+  isActive          Boolean   @default(true)
+  createdByUserId   String?   @db.Uuid
+  updatedByUserId   String?   @db.Uuid
+  isDeleted         Boolean   @default(false)
+  deletedAt         DateTime? @db.Timestamptz
+  deletedByUserId   String?   @db.Uuid
+  createdAt         DateTime  @default(now()) @db.Timestamptz
+  updatedAt         DateTime  @updatedAt @db.Timestamptz
 
-  isDeleted       Boolean   @default(false)
-  deletedAt       DateTime? @db.Timestamptz
-  deletedByUserId String?   @db.Uuid
-
-  items Item[]
+  items   Item[]
+  batches Batch[]
 
   @@index([name])
+  @@index([tradeName])
   @@index([cityId])
   @@index([cnpj])
+  @@index([country])
+  @@index([isActive])
+  @@index([isDeleted])
+  @@index([isDeleted, name])
 }
 
 model Supplier {
-  id                  String  @id @default(uuid()) @db.Uuid
+  id                  String    @id @default(uuid()) @db.Uuid
   name                String
+  tradeName           String?
   cnpj                String?
+  stateRegistration   String?
+  country             String    @default("BR")
+  website             String?
+  regulatoryCode      String?
   contact             Json?
-  cityId              String? @db.Uuid
-  city                City?   @relation(fields: [cityId], references: [id], onDelete: SetNull)
-  defaultLeadTimeDays  Int?
-  createdAt           DateTime @default(now()) @db.Timestamptz
-  updatedAt           DateTime @updatedAt @db.Timestamptz
+  address             Json?
+  cityId              String?   @db.Uuid
+  city                City?     @relation(fields: [cityId], references: [id], onDelete: SetNull)
+  defaultLeadTimeDays Int?
+  minOrderValue       Decimal?  @db.Decimal(14, 4)
+  paymentTerms        String?
+  notes               String?
+  isActive            Boolean   @default(true)
+  createdByUserId     String?   @db.Uuid
+  updatedByUserId     String?   @db.Uuid
+  isDeleted           Boolean   @default(false)
+  deletedAt           DateTime? @db.Timestamptz
+  deletedByUserId     String?   @db.Uuid
+  createdAt           DateTime  @default(now()) @db.Timestamptz
+  updatedAt           DateTime  @updatedAt @db.Timestamptz
 
-  isDeleted       Boolean   @default(false)
-  deletedAt       DateTime? @db.Timestamptz
-  deletedByUserId String?   @db.Uuid
+  items   Item[]
+  batches Batch[]
 
   @@index([name])
+  @@index([tradeName])
   @@index([cityId])
   @@index([cnpj])
+  @@index([country])
+  @@index([isActive])
+  @@index([isDeleted])
+  @@index([isDeleted, name])
 }
 
 //////////////////////////////////////////////////////
@@ -397,18 +430,18 @@ model Supplier {
 //////////////////////////////////////////////////////
 
 model ItemType {
-  id               String @id @default(uuid()) @db.Uuid
-  slug             String @unique
+  id               String    @id @default(uuid()) @db.Uuid
+  slug             String    @unique
   title            String
   description      String?
   attributesSchema Json?
-
-  isDeleted       Boolean   @default(false)
-  deletedAt       DateTime? @db.Timestamptz
-  deletedByUserId String?   @db.Uuid
-
-  createdAt DateTime @default(now()) @db.Timestamptz
-  updatedAt DateTime @updatedAt @db.Timestamptz
+  createdByUserId  String?   @db.Uuid
+  updatedByUserId  String?   @db.Uuid
+  isDeleted        Boolean   @default(false)
+  deletedAt        DateTime? @db.Timestamptz
+  deletedByUserId  String?   @db.Uuid
+  createdAt        DateTime  @default(now()) @db.Timestamptz
+  updatedAt        DateTime  @updatedAt @db.Timestamptz
 
   items Item[]
 
@@ -417,65 +450,74 @@ model ItemType {
 }
 
 model Item {
-  id                String   @id @default(uuid()) @db.Uuid
-  identifier        String   @unique
-  gtin              String?  @unique
+  id                String        @id @default(uuid()) @db.Uuid
+  identifier        String        @unique
+  gtin              String?       @unique
   name              String
   description       String?
-  itemTypeId        String?  @db.Uuid
-  itemType          ItemType? @relation(fields: [itemTypeId], references: [id], onDelete: SetNull)
+  itemTypeId        String?       @db.Uuid
+  itemType          ItemType?     @relation(fields: [itemTypeId], references: [id], onDelete: SetNull)
   unitOfMeasurement String
-  unitSize          Decimal? @db.Decimal(14, 4)
-  isActive          Boolean  @default(true)
+  unitSize          Decimal?      @db.Decimal(14, 4)
+  isActive          Boolean       @default(true)
   attributes        Json?
+  manufacturerId    String?       @db.Uuid
+  manufacturer      Manufacturer? @relation(fields: [manufacturerId], references: [id], onDelete: SetNull)
+  supplierId        String?       @db.Uuid
+  supplier          Supplier?     @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  createdByUserId   String?       @db.Uuid
+  updatedByUserId   String?       @db.Uuid
+  isDeleted         Boolean       @default(false)
+  deletedAt         DateTime?     @db.Timestamptz
+  deletedByUserId   String?       @db.Uuid
+  createdAt         DateTime      @default(now()) @db.Timestamptz
+  updatedAt         DateTime      @updatedAt @db.Timestamptz
+  version           Int           @default(1)
 
-  manufacturerId String?       @db.Uuid
-  manufacturer   Manufacturer? @relation(fields: [manufacturerId], references: [id], onDelete: SetNull)
-
-  // Soft delete
-  isDeleted       Boolean   @default(false)
-  deletedAt       DateTime? @db.Timestamptz
-  deletedByUserId String?   @db.Uuid
-
-  createdAt DateTime @default(now()) @db.Timestamptz
-  updatedAt DateTime @updatedAt @db.Timestamptz
-  version   Int      @default(1)
-
-  batches    Batch[]
-  inventory  InventoryEntry[]
-  movements  StockMovement[]
-  requests   ItemRequest[]
+  batches   Batch[]
+  inventory InventoryEntry[]
+  movements StockMovement[]
+  requests  ItemRequest[]
 
   @@index([name])
   @@index([itemTypeId])
   @@index([manufacturerId])
+  @@index([supplierId])
+  @@index([isActive])
+  @@index([isDeleted])
+  @@index([isDeleted, isActive])
+  @@index([isDeleted, name])
 }
 
 model Batch {
-  id                String @id @default(uuid()) @db.Uuid
-  itemId            String @db.Uuid
-  item              Item   @relation(fields: [itemId], references: [id], onDelete: Restrict)
-
+  id                String        @id @default(uuid()) @db.Uuid
+  itemId            String        @db.Uuid
+  item              Item          @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  supplierId        String?       @db.Uuid
+  supplier          Supplier?     @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  manufacturerId    String?       @db.Uuid
+  manufacturer      Manufacturer? @relation(fields: [manufacturerId], references: [id], onDelete: SetNull)
   batchCode         String?
   expirationDate    DateTime?
-  quantityReceived  Decimal @default("0") @db.Decimal(14, 4)
-  quantityAvailable Decimal @default("0") @db.Decimal(14, 4)
-  unitCost          Decimal? @db.Decimal(14, 4)
-  status            BatchStatus @default(OPEN)
-
-  // Soft delete
-  isDeleted       Boolean   @default(false)
-  deletedAt       DateTime? @db.Timestamptz
-  deletedByUserId String?   @db.Uuid
-
-  createdAt DateTime @default(now()) @db.Timestamptz
-  updatedAt DateTime @updatedAt @db.Timestamptz
+  quantityReceived  Decimal       @default("0") @db.Decimal(14, 4)
+  quantityAvailable Decimal       @default("0") @db.Decimal(14, 4)
+  unitCost          Decimal?      @db.Decimal(14, 4)
+  status            BatchStatus   @default(OPEN)
+  createdByUserId   String?       @db.Uuid
+  updatedByUserId   String?       @db.Uuid
+  isDeleted         Boolean       @default(false)
+  deletedAt         DateTime?     @db.Timestamptz
+  deletedByUserId   String?       @db.Uuid
+  createdAt         DateTime      @default(now()) @db.Timestamptz
+  updatedAt         DateTime      @updatedAt @db.Timestamptz
 
   inventory    InventoryEntry[]
   movements    StockMovement[]
   itemRequests ItemRequest[]
 
   @@index([itemId])
+  @@index([supplierId])
+  @@index([manufacturerId])
   @@index([expirationDate])
   @@index([status])
 }

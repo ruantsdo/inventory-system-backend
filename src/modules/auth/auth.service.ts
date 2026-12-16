@@ -6,7 +6,7 @@ import type { JWTPayload } from "jose";
 import { env } from "../../config/env";
 import { getRedis } from "../../config/redis";
 import { unauthorized } from "../../shared/errors/AppError";
-import { parseDurationToMs, parseDurationToSeconds } from "../../shared/utils/timming";
+import { parseDurationToMs, parseDurationToSeconds } from "../../shared/utils/timing";
 import { AuthRepository } from "./auth.repository";
 import type {
   LoginInput,

@@ -18,7 +18,7 @@ const professionalDocumentSchema = z.object({
 
 export const createUserSchema = z.object({
   fullName: z.string().min(3, "O nome deve ter no mínimo 3 caracteres"),
-  email: z.email("Endereço de e-mail inválido"),
+  email: z.string().email("Endereço de e-mail inválido"),
   cpf: z
     .string()
     .transform((val) => val.replace(/\D/g, ""))
@@ -37,9 +37,9 @@ export const createUserSchema = z.object({
   roles: z
     .array(
       z.object({
-        roleId: z.uuid("ID do cargo inválido"),
-        facilities: z.array(z.uuid("ID da unidade inválido")),
-        permissionIds: z.array(z.uuid("ID da permissão inválido")),
+        roleId: z.string().uuid("ID do cargo inválido"),
+        facilities: z.array(z.string().uuid("ID da unidade inválido")),
+        permissionIds: z.array(z.string().uuid("ID da permissão inválido")),
       })
     )
     .min(1, "O usuário precisa ter ao menos um cargo associado"),
@@ -52,7 +52,7 @@ export const resendActivationSchema = z.object({
     .string()
     .transform((val) => val.replace(/\D/g, ""))
     .refine((val) => val.length === 11, "CPF deve conter exatamente 11 dígitos numéricos"),
-  email: z.email("Endereço de e-mail inválido"),
+  email: z.string().email("Endereço de e-mail inválido"),
   birthDate: z.string().refine(isValidDate, "Data de nascimento inválida"),
 });
 
@@ -69,7 +69,7 @@ export const confirmActivationSchema = z
 
 export const updateUserSchema = z.object({
   fullName: z.string().min(3, "O nome deve ter no mínimo 3 caracteres"),
-  email: z.email("Endereço de e-mail inválido"),
+  email: z.string().email("Endereço de e-mail inválido"),
   cpf: z
     .string()
     .transform((val) => val.replace(/\D/g, ""))
@@ -88,9 +88,9 @@ export const updateUserSchema = z.object({
   roles: z
     .array(
       z.object({
-        roleId: z.uuid("ID do cargo inválido"),
-        facilities: z.array(z.uuid("ID da unidade inválido")),
-        permissionIds: z.array(z.uuid("ID da permissão inválido")),
+        roleId: z.string().uuid("ID do cargo inválido"),
+        facilities: z.array(z.string().uuid("ID da unidade inválido")),
+        permissionIds: z.array(z.string().uuid("ID da permissão inválido")),
       })
     )
     .min(1, "O usuário precisa ter ao menos um cargo associado"),

@@ -46,8 +46,6 @@ export class AuditService {
 
     const ctx = getRequestContext();
 
-    console.warn("CTx", ctx);
-
     const severity = getSeverityForAction(action);
     const category = getCategoryForAction(action);
 

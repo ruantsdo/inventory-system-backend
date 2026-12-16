@@ -49,6 +49,26 @@ const actionSeverityMap: Record<AuditActionType, AuditSeverity> = {
   USER_SENSITIVE_DATA_VIEWED: AuditSeverity.LOW,
   PROFESSIONAL_DOC_EXPOSED: AuditSeverity.MEDIUM,
   FINANCIAL_COST_EXPOSED: AuditSeverity.MEDIUM,
+
+  MANUFACTURER_CREATED: AuditSeverity.LOW,
+  MANUFACTURER_UPDATED: AuditSeverity.LOW,
+  MANUFACTURER_DELETED: AuditSeverity.MEDIUM,
+
+  SUPPLIER_CREATED: AuditSeverity.LOW,
+  SUPPLIER_UPDATED: AuditSeverity.LOW,
+  SUPPLIER_DELETED: AuditSeverity.MEDIUM,
+
+  ITEM_TYPE_CREATED: AuditSeverity.LOW,
+  ITEM_TYPE_UPDATED: AuditSeverity.LOW,
+  ITEM_TYPE_DELETED: AuditSeverity.MEDIUM,
+
+  ITEM_CREATED: AuditSeverity.LOW,
+  ITEM_UPDATED: AuditSeverity.LOW,
+  ITEM_DELETED: AuditSeverity.MEDIUM,
+
+  BATCH_CREATED: AuditSeverity.LOW,
+  BATCH_UPDATED: AuditSeverity.LOW,
+  BATCH_DELETED: AuditSeverity.MEDIUM,
 };
 
 export function getSeverityForAction(action: string): AuditSeverity {

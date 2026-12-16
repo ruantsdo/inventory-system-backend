@@ -34,3 +34,11 @@ src/generated/
 
 # Sentry
 .sentryclirc
+
+# AI Agents
+.agents/
+.claude/
+.cursor/
+.gemini/
+AGENTS.md
+skills-lock.json

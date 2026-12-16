@@ -21,6 +21,8 @@ const defaultManufacturerSelect = {
   address: true,
   cityId: true,
   isActive: true,
+  isDeleted: true,
+  deletedAt: true,
   createdByUserId: true,
   updatedByUserId: true,
   createdAt: true,
@@ -33,6 +35,30 @@ const defaultManufacturerSelect = {
   },
 } as const;
 
+function buildManufacturerAuditAfter(record: {
+  name: string;
+  tradeName: string | null;
+  cnpj: string | null;
+  stateRegistration: string | null;
+  country: string;
+  website: string | null;
+  regulatoryCode: string | null;
+  cityId: string | null;
+  isActive: boolean;
+}) {
+  return {
+    name: record.name,
+    tradeName: record.tradeName,
+    cnpj: record.cnpj,
+    stateRegistration: record.stateRegistration,
+    country: record.country,
+    website: record.website,
+    regulatoryCode: record.regulatoryCode,
+    cityId: record.cityId,
+    isActive: record.isActive,
+  };
+}
+
 export const manufacturerRepository = {
   async findMany(query: QueryManufacturerInput) {
     const {
@@ -42,6 +68,7 @@ export const manufacturerRepository = {
       cityId,
       country,
       isActive,
+      includeDeleted = false,
       sortBy = "name",
       sortOrder = "asc",
     } = query;
@@ -60,7 +87,7 @@ export const manufacturerRepository = {
     }
 
     const where: Prisma.ManufacturerWhereInput = {
-      isDeleted: false,
+      ...(!includeDeleted && { isDeleted: false }),
       ...(cityId && { cityId }),
       ...(country && { country }),
       ...(typeof isActive === "boolean" && { isActive }),
@@ -95,12 +122,15 @@ export const manufacturerRepository = {
       cityId,
       country,
       isActive,
+      includeDeleted = false,
       sortBy = "name",
       sortOrder = "asc",
     } = query;
 
     const skip = (page - 1) * limit;
-    const andConditions: Prisma.ManufacturerWhereInput[] = [{ isDeleted: false }];
+    const andConditions: Prisma.ManufacturerWhereInput[] = includeDeleted
+      ? []
+      : [{ isDeleted: false }];
 
     if (name) {
       andConditions.push({
@@ -174,14 +204,22 @@ export const manufacturerRepository = {
     return { total, page, limit, totalPages: Math.ceil(total / limit), data };
   },
 
-  async findById(id: string) {
+  async findById(id: string, includeDeleted = false) {
     return prisma.manufacturer.findFirst({
-      where: { id, isDeleted: false },
+      where: includeDeleted ? { id } : { id, isDeleted: false },
       include: {
         city: { select: { id: true, name: true, state: true } },
         _count: { select: { items: true, batches: true } },
       },
     });
+  },
+
+  async cityExists(cityId: string) {
+    const city = await prisma.city.findFirst({
+      where: { id: cityId, isDeleted: false },
+      select: { id: true },
+    });
+    return Boolean(city);
   },
 
   async findByCnpj(cnpj: string) {
@@ -215,17 +253,7 @@ export const manufacturerRepository = {
         entityId: created.id,
         entityName: created.name,
         action: AuditAction.MANUFACTURER_CREATED,
-        after: {
-          name: created.name,
-          tradeName: created.tradeName,
-          cnpj: created.cnpj,
-          stateRegistration: created.stateRegistration,
-          country: created.country,
-          website: created.website,
-          regulatoryCode: created.regulatoryCode,
-          cityId: created.cityId,
-          isActive: created.isActive,
-        },
+        after: buildManufacturerAuditAfter(created),
       });
 
       return created;
@@ -270,17 +298,7 @@ export const manufacturerRepository = {
         entityName: updated.name,
         action: AuditAction.MANUFACTURER_UPDATED,
         before: existingState,
-        after: {
-          name: updated.name,
-          tradeName: updated.tradeName,
-          cnpj: updated.cnpj,
-          stateRegistration: updated.stateRegistration,
-          country: updated.country,
-          website: updated.website,
-          regulatoryCode: updated.regulatoryCode,
-          cityId: updated.cityId,
-          isActive: updated.isActive,
-        },
+        after: buildManufacturerAuditAfter(updated),
       });
 
       return updated;
@@ -293,6 +311,7 @@ export const manufacturerRepository = {
         where: { id },
         data: {
           isDeleted: true,
+          isActive: false,
           deletedAt: new Date(),
           deletedByUserId,
         },
@@ -308,6 +327,64 @@ export const manufacturerRepository = {
       });
 
       return deleted;
+    });
+  },
+
+  async restore(id: string, existingState: Record<string, unknown>, updatedByUserId: string) {
+    return prisma.$transaction(async (tx) => {
+      const restored = await tx.manufacturer.update({
+        where: { id },
+        data: {
+          isDeleted: false,
+          isActive: true,
+          deletedAt: null,
+          deletedByUserId: null,
+          updatedByUserId,
+        },
+      });
+
+      await auditService.record({
+        tx,
+        entity: AuditEntity.Manufacturer,
+        entityId: restored.id,
+        entityName: restored.name,
+        action: AuditAction.MANUFACTURER_RESTORED,
+        before: existingState,
+        after: { ...buildManufacturerAuditAfter(restored), isDeleted: restored.isDeleted },
+      });
+
+      return restored;
+    });
+  },
+
+  async setActiveStatus(
+    id: string,
+    isActive: boolean,
+    existingState: Record<string, unknown>,
+    updatedByUserId: string
+  ) {
+    return prisma.$transaction(async (tx) => {
+      const updated = await tx.manufacturer.update({
+        where: { id },
+        data: {
+          isActive,
+          updatedByUserId,
+        },
+      });
+
+      await auditService.record({
+        tx,
+        entity: AuditEntity.Manufacturer,
+        entityId: updated.id,
+        entityName: updated.name,
+        action: isActive
+          ? AuditAction.MANUFACTURER_ACTIVATED
+          : AuditAction.MANUFACTURER_DEACTIVATED,
+        before: existingState,
+        after: buildManufacturerAuditAfter(updated),
+      });
+
+      return updated;
     });
   },
 

@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
   createManufacturerSchema,
   deepSearchManufacturerSchema,
+  manufacturerIdParamSchema,
   queryManufacturerSchema,
   updateManufacturerSchema,
 } from "./manufacturers.schema";
@@ -43,7 +44,7 @@ export async function getManufacturerByIdController(
   next: NextFunction
 ) {
   try {
-    const id = req.params.id as string;
+    const { id } = manufacturerIdParamSchema.parse(req.params);
     const manufacturer = await manufacturerService.getById(id);
     res.status(200).json({ status: "ok", manufacturer });
   } catch (error) {
@@ -72,7 +73,7 @@ export async function updateManufacturerController(
   next: NextFunction
 ) {
   try {
-    const id = req.params.id as string;
+    const { id } = manufacturerIdParamSchema.parse(req.params);
     const data = updateManufacturerSchema.parse(req.body);
     const userId = req.user?.id as string;
     const manufacturer = await manufacturerService.update(id, data, userId);
@@ -88,7 +89,7 @@ export async function deleteManufacturerController(
   next: NextFunction
 ) {
   try {
-    const id = req.params.id as string;
+    const { id } = manufacturerIdParamSchema.parse(req.params);
     const userId = req.user?.id as string;
     await manufacturerService.delete(id, userId);
     res.status(200).json({ status: "ok", message: "Fabricante removido com sucesso." });
@@ -103,10 +104,55 @@ export async function getManufacturerItemsController(
   next: NextFunction
 ) {
   try {
-    const id = req.params.id as string;
+    const { id } = manufacturerIdParamSchema.parse(req.params);
     const { page, limit } = itemsQuerySchema.parse(req.query);
     const result = await manufacturerService.getItems(id, page, limit);
     res.status(200).json({ status: "ok", ...result });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function restoreManufacturerController(
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    const { id } = manufacturerIdParamSchema.parse(req.params);
+    const userId = req.user?.id as string;
+    const manufacturer = await manufacturerService.restore(id, userId);
+    res.status(200).json({ status: "ok", manufacturer });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function activateManufacturerController(
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    const { id } = manufacturerIdParamSchema.parse(req.params);
+    const userId = req.user?.id as string;
+    const manufacturer = await manufacturerService.activate(id, userId);
+    res.status(200).json({ status: "ok", manufacturer });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function deactivateManufacturerController(
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    const { id } = manufacturerIdParamSchema.parse(req.params);
+    const userId = req.user?.id as string;
+    const manufacturer = await manufacturerService.deactivate(id, userId);
+    res.status(200).json({ status: "ok", manufacturer });
   } catch (error) {
     next(error);
   }

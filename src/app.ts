@@ -11,6 +11,8 @@ import { auditRouter } from "./modules/audit/audit.router";
 import { authRouter } from "./modules/auth/auth.router";
 import { facilitiesRouter } from "./modules/facilities/facilities.router";
 import { geoRouter } from "./modules/geo/geo.router";
+import { itemTypesRouter } from "./modules/item-types/item-types.router";
+import { itemsRouter } from "./modules/items/items.router";
 import { manufacturersRouter } from "./modules/manufacturers/manufacturers.router";
 import { permissionsRouter } from "./modules/permissions/permissions.router";
 import { suppliersRouter } from "./modules/suppliers/suppliers.router";
@@ -81,6 +83,8 @@ export function createApp() {
   app.use("/api/facilities", facilitiesRouter);
   app.use("/api/manufacturers", manufacturersRouter);
   app.use("/api/suppliers", suppliersRouter);
+  app.use("/api/item-types", itemTypesRouter);
+  app.use("/api/items", itemsRouter);
   app.use("/api/audits", auditRouter);
 
   app.use(notFoundHandler);

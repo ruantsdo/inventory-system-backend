@@ -82,6 +82,37 @@ const administrativeRoles: RoleSeed[] = [
 
       "data.import",
       "data.export",
+
+      "manufacturers.view",
+      "manufacturers.create",
+      "manufacturers.update",
+      "manufacturers.delete",
+      "manufacturers.restore",
+      "manufacturers.activate",
+      "manufacturers.deactivate",
+
+      "suppliers.view",
+      "suppliers.create",
+      "suppliers.update",
+      "suppliers.delete",
+      "suppliers.restore",
+      "suppliers.activate",
+      "suppliers.deactivate",
+
+      "item_types.view",
+      "item_types.create",
+      "item_types.update",
+      "item_types.delete",
+      "item_types.restore",
+
+      "items.view",
+      "items.create",
+      "items.update",
+      "items.delete",
+      "items.restore",
+      "items.manage_attributes",
+      "items.activate",
+      "items.deactivate",
     ],
   },
 
@@ -131,6 +162,29 @@ const administrativeRoles: RoleSeed[] = [
 
       "data.import",
       "data.export",
+
+      "manufacturers.view",
+      "manufacturers.create",
+      "manufacturers.update",
+      "manufacturers.activate",
+      "manufacturers.deactivate",
+
+      "suppliers.view",
+      "suppliers.create",
+      "suppliers.update",
+      "suppliers.activate",
+      "suppliers.deactivate",
+
+      "item_types.view",
+      "item_types.create",
+      "item_types.update",
+
+      "items.view",
+      "items.create",
+      "items.update",
+      "items.manage_attributes",
+      "items.activate",
+      "items.deactivate",
     ],
   },
 
@@ -212,6 +266,10 @@ const administrativeRoles: RoleSeed[] = [
       "inventory.view",
       "requests.view",
       "batches.view",
+      "items.view",
+      "item_types.view",
+      "manufacturers.view",
+      "suppliers.view",
     ],
   },
 
@@ -241,6 +299,10 @@ const administrativeRoles: RoleSeed[] = [
       "requests.view",
       "batches.view",
       "controlled.view",
+      "items.view",
+      "item_types.view",
+      "manufacturers.view",
+      "suppliers.view",
 
       "reports.run",
       "reports.export",
@@ -264,6 +326,9 @@ const administrativeRoles: RoleSeed[] = [
       "controlled.audit",
 
       "items.view",
+      "item_types.view",
+      "manufacturers.view",
+      "suppliers.view",
       "inventory.view",
       "batches.view",
       "requests.view",
@@ -294,6 +359,9 @@ const administrativeRoles: RoleSeed[] = [
       "reports.export",
 
       "items.view",
+      "item_types.view",
+      "manufacturers.view",
+      "suppliers.view",
       "inventory.view",
       "requests.view",
       "batches.view",
@@ -309,6 +377,9 @@ const administrativeRoles: RoleSeed[] = [
 
     permissions: [
       "items.view",
+      "item_types.view",
+      "manufacturers.view",
+      "suppliers.view",
       "inventory.view",
       "batches.view",
       "requests.view",
@@ -344,6 +415,12 @@ const functionalRoles: RoleSeed[] = [
       "batches.adjust",
 
       "items.view",
+      "items.create",
+      "items.update",
+      "items.manage_attributes",
+      "item_types.view",
+      "manufacturers.view",
+      "suppliers.view",
 
       "requests.view",
       "requests.fulfill",
@@ -367,6 +444,7 @@ const functionalRoles: RoleSeed[] = [
       "batches.receive",
 
       "items.view",
+      "item_types.view",
 
       "requests.view",
       "requests.fulfill",
@@ -380,13 +458,18 @@ const functionalRoles: RoleSeed[] = [
     category: "FUNCTIONAL",
     permissions: [
       "suppliers.view",
+      "suppliers.create",
+      "suppliers.update",
 
       "purchases.view",
       "purchases.create",
       "purchases.receive",
 
       "items.view",
+      "item_types.view",
       "manufacturers.view",
+      "manufacturers.create",
+      "manufacturers.update",
     ],
   },
 
@@ -407,6 +490,7 @@ const functionalRoles: RoleSeed[] = [
       "batches.view",
 
       "items.view",
+      "item_types.view",
 
       "requests.view",
     ],
@@ -476,6 +560,7 @@ const functionalRoles: RoleSeed[] = [
       "batches.view",
 
       "items.view",
+      "item_types.view",
 
       "reports.run",
     ],
@@ -534,6 +619,7 @@ const functionalRoles: RoleSeed[] = [
       "inventory.view",
       "batches.view",
       "items.view",
+      "item_types.view",
       "requests.view",
       "controlled.view",
     ],

@@ -53,18 +53,28 @@ const actionSeverityMap: Record<AuditActionType, AuditSeverity> = {
   MANUFACTURER_CREATED: AuditSeverity.LOW,
   MANUFACTURER_UPDATED: AuditSeverity.LOW,
   MANUFACTURER_DELETED: AuditSeverity.MEDIUM,
+  MANUFACTURER_RESTORED: AuditSeverity.MEDIUM,
+  MANUFACTURER_ACTIVATED: AuditSeverity.LOW,
+  MANUFACTURER_DEACTIVATED: AuditSeverity.MEDIUM,
 
   SUPPLIER_CREATED: AuditSeverity.LOW,
   SUPPLIER_UPDATED: AuditSeverity.LOW,
   SUPPLIER_DELETED: AuditSeverity.MEDIUM,
+  SUPPLIER_RESTORED: AuditSeverity.MEDIUM,
+  SUPPLIER_ACTIVATED: AuditSeverity.LOW,
+  SUPPLIER_DEACTIVATED: AuditSeverity.MEDIUM,
 
   ITEM_TYPE_CREATED: AuditSeverity.LOW,
   ITEM_TYPE_UPDATED: AuditSeverity.LOW,
   ITEM_TYPE_DELETED: AuditSeverity.MEDIUM,
+  ITEM_TYPE_RESTORED: AuditSeverity.MEDIUM,
 
   ITEM_CREATED: AuditSeverity.LOW,
   ITEM_UPDATED: AuditSeverity.LOW,
   ITEM_DELETED: AuditSeverity.MEDIUM,
+  ITEM_RESTORED: AuditSeverity.MEDIUM,
+  ITEM_ACTIVATED: AuditSeverity.LOW,
+  ITEM_DEACTIVATED: AuditSeverity.MEDIUM,
 
   BATCH_CREATED: AuditSeverity.LOW,
   BATCH_UPDATED: AuditSeverity.LOW,

@@ -33,6 +33,18 @@ const manufacturerPermissions: PermissionSeed[] = [
     description: "Permite reativar fabricantes removidos.",
     scopeMode: PermissionScopeMode.GLOBAL,
   },
+  {
+    name: "manufacturers.activate",
+    displayName: "Ativar fabricantes",
+    description: "Permite ativar fabricantes inativos.",
+    scopeMode: PermissionScopeMode.GLOBAL,
+  },
+  {
+    name: "manufacturers.deactivate",
+    displayName: "Desativar fabricantes",
+    description: "Permite desativar fabricantes ativos.",
+    scopeMode: PermissionScopeMode.GLOBAL,
+  },
 ];
 
 export async function seedManufacturerPermissions(prisma: PrismaClient) {

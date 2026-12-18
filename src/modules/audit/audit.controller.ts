@@ -10,6 +10,10 @@ const auditQuerySchema = z.object({
   severity: z.nativeEnum(AuditSeverity).optional(),
 });
 
+const auditDetailQuerySchema = z.object({
+  id: z.string().uuid(),
+});
+
 export async function getAuditsController(
   req: Request,
   res: Response,
@@ -62,7 +66,7 @@ export async function getDetailAuditEventController(
   next: NextFunction
 ) {
   try {
-    const id = req.query.id as string;
+    const { id } = auditDetailQuerySchema.parse(req.query);
     const auditEvent = await AuditService.getDetailAuditEvent(id);
     res.status(200).json({ status: "ok", auditEvent });
   } catch (error) {

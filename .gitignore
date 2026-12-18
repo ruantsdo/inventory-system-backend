@@ -42,3 +42,4 @@ src/generated/
 .gemini/
 AGENTS.md
 skills-lock.json
+/graphify-out

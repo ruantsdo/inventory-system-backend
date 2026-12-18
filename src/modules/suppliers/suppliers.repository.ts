@@ -25,6 +25,8 @@ const defaultSupplierSelect = {
   paymentTerms: true,
   notes: true,
   isActive: true,
+  isDeleted: true,
+  deletedAt: true,
   createdByUserId: true,
   updatedByUserId: true,
   createdAt: true,
@@ -37,6 +39,36 @@ const defaultSupplierSelect = {
   },
 } as const;
 
+function buildSupplierAuditAfter(record: {
+  name: string;
+  tradeName: string | null;
+  cnpj: string | null;
+  stateRegistration: string | null;
+  country: string;
+  website: string | null;
+  regulatoryCode: string | null;
+  cityId: string | null;
+  defaultLeadTimeDays: number | null;
+  minOrderValue: Prisma.Decimal | null;
+  paymentTerms: string | null;
+  isActive: boolean;
+}) {
+  return {
+    name: record.name,
+    tradeName: record.tradeName,
+    cnpj: record.cnpj,
+    stateRegistration: record.stateRegistration,
+    country: record.country,
+    website: record.website,
+    regulatoryCode: record.regulatoryCode,
+    cityId: record.cityId,
+    defaultLeadTimeDays: record.defaultLeadTimeDays,
+    minOrderValue: record.minOrderValue?.toString(),
+    paymentTerms: record.paymentTerms,
+    isActive: record.isActive,
+  };
+}
+
 export const supplierRepository = {
   async findMany(query: QuerySupplierInput) {
     const {
@@ -46,6 +78,7 @@ export const supplierRepository = {
       cityId,
       country,
       isActive,
+      includeDeleted = false,
       sortBy = "name",
       sortOrder = "asc",
     } = query;
@@ -64,7 +97,7 @@ export const supplierRepository = {
     }
 
     const where: Prisma.SupplierWhereInput = {
-      isDeleted: false,
+      ...(!includeDeleted && { isDeleted: false }),
       ...(cityId && { cityId }),
       ...(country && { country }),
       ...(typeof isActive === "boolean" && { isActive }),
@@ -99,12 +132,15 @@ export const supplierRepository = {
       cityId,
       country,
       isActive,
+      includeDeleted = false,
       sortBy = "name",
       sortOrder = "asc",
     } = query;
 
     const skip = (page - 1) * limit;
-    const andConditions: Prisma.SupplierWhereInput[] = [{ isDeleted: false }];
+    const andConditions: Prisma.SupplierWhereInput[] = includeDeleted
+      ? []
+      : [{ isDeleted: false }];
 
     if (name) {
       andConditions.push({
@@ -180,14 +216,22 @@ export const supplierRepository = {
     return { total, page, limit, totalPages: Math.ceil(total / limit), data };
   },
 
-  async findById(id: string) {
+  async findById(id: string, includeDeleted = false) {
     return prisma.supplier.findFirst({
-      where: { id, isDeleted: false },
+      where: includeDeleted ? { id } : { id, isDeleted: false },
       include: {
         city: { select: { id: true, name: true, state: true } },
         _count: { select: { items: true, batches: true } },
       },
     });
+  },
+
+  async cityExists(cityId: string) {
+    const city = await prisma.city.findFirst({
+      where: { id: cityId, isDeleted: false },
+      select: { id: true },
+    });
+    return Boolean(city);
   },
 
   async findByCnpj(cnpj: string) {
@@ -229,20 +273,7 @@ export const supplierRepository = {
         entityId: created.id,
         entityName: created.name,
         action: AuditAction.SUPPLIER_CREATED,
-        after: {
-          name: created.name,
-          tradeName: created.tradeName,
-          cnpj: created.cnpj,
-          stateRegistration: created.stateRegistration,
-          country: created.country,
-          website: created.website,
-          regulatoryCode: created.regulatoryCode,
-          cityId: created.cityId,
-          defaultLeadTimeDays: created.defaultLeadTimeDays,
-          minOrderValue: created.minOrderValue?.toString(),
-          paymentTerms: created.paymentTerms,
-          isActive: created.isActive,
-        },
+        after: buildSupplierAuditAfter(created),
       });
 
       return created;
@@ -297,20 +328,7 @@ export const supplierRepository = {
         entityName: updated.name,
         action: AuditAction.SUPPLIER_UPDATED,
         before: existingState,
-        after: {
-          name: updated.name,
-          tradeName: updated.tradeName,
-          cnpj: updated.cnpj,
-          stateRegistration: updated.stateRegistration,
-          country: updated.country,
-          website: updated.website,
-          regulatoryCode: updated.regulatoryCode,
-          cityId: updated.cityId,
-          defaultLeadTimeDays: updated.defaultLeadTimeDays,
-          minOrderValue: updated.minOrderValue?.toString(),
-          paymentTerms: updated.paymentTerms,
-          isActive: updated.isActive,
-        },
+        after: buildSupplierAuditAfter(updated),
       });
 
       return updated;
@@ -323,6 +341,7 @@ export const supplierRepository = {
         where: { id },
         data: {
           isDeleted: true,
+          isActive: false,
           deletedAt: new Date(),
           deletedByUserId,
         },
@@ -338,6 +357,62 @@ export const supplierRepository = {
       });
 
       return deleted;
+    });
+  },
+
+  async restore(id: string, existingState: Record<string, unknown>, updatedByUserId: string) {
+    return prisma.$transaction(async (tx) => {
+      const restored = await tx.supplier.update({
+        where: { id },
+        data: {
+          isDeleted: false,
+          isActive: true,
+          deletedAt: null,
+          deletedByUserId: null,
+          updatedByUserId,
+        },
+      });
+
+      await auditService.record({
+        tx,
+        entity: AuditEntity.Supplier,
+        entityId: restored.id,
+        entityName: restored.name,
+        action: AuditAction.SUPPLIER_RESTORED,
+        before: existingState,
+        after: { ...buildSupplierAuditAfter(restored), isDeleted: restored.isDeleted },
+      });
+
+      return restored;
+    });
+  },
+
+  async setActiveStatus(
+    id: string,
+    isActive: boolean,
+    existingState: Record<string, unknown>,
+    updatedByUserId: string
+  ) {
+    return prisma.$transaction(async (tx) => {
+      const updated = await tx.supplier.update({
+        where: { id },
+        data: {
+          isActive,
+          updatedByUserId,
+        },
+      });
+
+      await auditService.record({
+        tx,
+        entity: AuditEntity.Supplier,
+        entityId: updated.id,
+        entityName: updated.name,
+        action: isActive ? AuditAction.SUPPLIER_ACTIVATED : AuditAction.SUPPLIER_DEACTIVATED,
+        before: existingState,
+        after: buildSupplierAuditAfter(updated),
+      });
+
+      return updated;
     });
   },
 

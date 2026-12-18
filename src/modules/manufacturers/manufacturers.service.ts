@@ -38,6 +38,10 @@ export const manufacturerService = {
   },
 
   async create(data: CreateManufacturerInput, userId: string) {
+    if (data.cityId && !(await manufacturerRepository.cityExists(data.cityId))) {
+      throw notFound("Cidade não encontrada.", "Cidade não existe");
+    }
+
     if (data.cnpj) {
       const existing = await manufacturerRepository.findByCnpj(data.cnpj);
       if (existing) {
@@ -52,6 +56,10 @@ export const manufacturerService = {
     const existing = await manufacturerRepository.findById(id);
     if (!existing) {
       throw notFound("Fabricante não encontrado.", "Fabricante não existe");
+    }
+
+    if (data.cityId && !(await manufacturerRepository.cityExists(data.cityId))) {
+      throw notFound("Cidade não encontrada.", "Cidade não existe");
     }
 
     if (data.cnpj && data.cnpj !== existing.cnpj) {
@@ -84,6 +92,42 @@ export const manufacturerService = {
     return manufacturerRepository.softDelete(id, existingState, userId);
   },
 
+  async restore(id: string, userId: string) {
+    const existing = await manufacturerRepository.findById(id, true);
+    if (!existing) {
+      throw notFound("Fabricante não encontrado.", "Fabricante não existe");
+    }
+
+    if (!existing.isDeleted) {
+      throw badRequest("Este fabricante não está excluído.", "Operação Inválida");
+    }
+
+    if (existing.cnpj) {
+      const duplicateCnpj = await manufacturerRepository.findByCnpj(existing.cnpj);
+      if (duplicateCnpj && duplicateCnpj.id !== id) {
+        throw conflict(
+          "Já existe outro fabricante ativo cadastrado com este CNPJ.",
+          "CNPJ Duplicado"
+        );
+      }
+    }
+
+    const existingState = {
+      ...pick(existing, manufacturerStateKeys),
+      isDeleted: existing.isDeleted,
+    };
+
+    return manufacturerRepository.restore(id, existingState, userId);
+  },
+
+  async activate(id: string, userId: string) {
+    return setManufacturerActiveStatus(id, true, userId);
+  },
+
+  async deactivate(id: string, userId: string) {
+    return setManufacturerActiveStatus(id, false, userId);
+  },
+
   async getItems(id: string, page = 1, limit = 20) {
     const existing = await manufacturerRepository.findById(id);
     if (!existing) {
@@ -92,3 +136,20 @@ export const manufacturerService = {
     return manufacturerRepository.findItemsByManufacturerId(id, page, limit);
   },
 };
+
+async function setManufacturerActiveStatus(id: string, isActive: boolean, userId: string) {
+  const existing = await manufacturerRepository.findById(id);
+  if (!existing) {
+    throw notFound("Fabricante não encontrado.", "Fabricante não existe");
+  }
+
+  if (existing.isActive === isActive) {
+    throw badRequest(
+      isActive ? "Este fabricante já está ativo." : "Este fabricante já está inativo.",
+      "Operação Inválida"
+    );
+  }
+
+  const existingState = pick(existing, manufacturerStateKeys);
+  return manufacturerRepository.setActiveStatus(id, isActive, existingState, userId);
+}

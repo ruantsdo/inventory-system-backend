@@ -1,5 +1,10 @@
 import type { NextFunction, Request, Response } from "express";
+import { z } from "zod";
 import { FacilityService } from "./facilities.service";
+
+const cityIdParamSchema = z.object({
+  cityId: z.string().uuid(),
+});
 
 export async function getAllFacilitiesController(_req: Request, res: Response, next: NextFunction) {
   try {
@@ -29,7 +34,7 @@ export async function getActiveFacilitiesByCityController(
   next: NextFunction
 ) {
   try {
-    const cityId = req.params.cityId as string;
+    const { cityId } = cityIdParamSchema.parse(req.params);
     const facilities = await FacilityService.getActiveFacilitiesByCity(cityId);
     res.status(200).json({ status: "ok", facilities });
   } catch (error) {

@@ -644,3 +644,72 @@ export interface PaginatedItemsOutput {
   totalPages: number;
   data: ItemOutput[];
 }
+
+// LOCATIONS
+
+export interface CreateLocationPayload {
+  facilityId?: string | undefined;
+  code: string;
+  name?: string | null | undefined;
+  description?: string | null | undefined;
+  isActive?: boolean | undefined;
+}
+
+export interface UpdateLocationPayload {
+  code?: string | undefined;
+  name?: string | null | undefined;
+  description?: string | null | undefined;
+  isActive?: boolean | undefined;
+}
+
+export interface QueryLocationPayload {
+  page?: number | undefined;
+  limit?: number | undefined;
+  search?: string | undefined;
+  facilityId?: string | undefined;
+  isActive?: boolean | undefined;
+  includeDeleted?: boolean | undefined;
+  sortBy?: "code" | "name" | "createdAt" | "updatedAt" | undefined;
+  sortOrder?: "asc" | "desc" | undefined;
+}
+
+export interface DeepSearchLocationPayload {
+  page?: number | undefined;
+  limit?: number | undefined;
+  query?: string | undefined;
+  code?: string | undefined;
+  name?: string | undefined;
+  facilityId?: string | undefined;
+  isActive?: boolean | undefined;
+  includeDeleted?: boolean | undefined;
+  sortBy?: "code" | "name" | "createdAt" | "updatedAt" | undefined;
+  sortOrder?: "asc" | "desc" | undefined;
+}
+
+export interface LocationOutput {
+  id: ID;
+  facilityId: string;
+  facility?: { id: ID; name: string } | null;
+  code: string;
+  name: string | null;
+  description: string | null;
+  isActive: boolean;
+  isDeleted: boolean;
+  deletedAt: string | Date | null;
+  deletedByUserId: string | null;
+  createdAt: string | Date;
+  updatedAt: string | Date;
+  _count?: {
+    inventory: number;
+    movements: number;
+    itemRequests: number;
+  };
+}
+
+export interface PaginatedLocationsOutput {
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+  data: LocationOutput[];
+}

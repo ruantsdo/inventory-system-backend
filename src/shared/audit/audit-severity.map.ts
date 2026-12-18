@@ -35,6 +35,12 @@ const actionSeverityMap: Record<AuditActionType, AuditSeverity> = {
 
   FACILITY_CONFIG_UPDATED: AuditSeverity.LOW,
   LOCATION_CONFIG_UPDATED: AuditSeverity.LOW,
+  LOCATION_CREATED: AuditSeverity.LOW,
+  LOCATION_UPDATED: AuditSeverity.LOW,
+  LOCATION_DELETED: AuditSeverity.MEDIUM,
+  LOCATION_RESTORED: AuditSeverity.MEDIUM,
+  LOCATION_ACTIVATED: AuditSeverity.LOW,
+  LOCATION_DEACTIVATED: AuditSeverity.MEDIUM,
   INVENTORY_LIMITS_CHANGED: AuditSeverity.MEDIUM,
   SYSTEM_SETTINGS_CHANGED: AuditSeverity.HIGH,
   BULK_DATA_IMPORTED: AuditSeverity.MEDIUM,

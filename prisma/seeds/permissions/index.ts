@@ -7,6 +7,7 @@ import { seedFacilityPermissions } from "./facilities.seed";
 import { seedInventoryPermissions } from "./inventory.seed";
 import { seedItemsPermissions } from "./items.seed";
 import { seedItemTypesPermissions } from "./itemTypes.seed";
+import { seedLocationsPermissions } from "./locations.seed";
 import { seedManufacturerPermissions } from "./manufacturers.seed";
 import { seedPurchasesPermissions } from "./purchases.seed";
 import { seedRequestsPermissions } from "./requests.seed";
@@ -25,6 +26,7 @@ export async function seedPermissions(prisma: PrismaClient) {
   await seedInventoryPermissions(prisma);
   await seedItemsPermissions(prisma);
   await seedItemTypesPermissions(prisma);
+  await seedLocationsPermissions(prisma);
   await seedManufacturerPermissions(prisma);
   await seedPurchasesPermissions(prisma);
   await seedRequestsPermissions(prisma);

@@ -113,6 +113,14 @@ const administrativeRoles: RoleSeed[] = [
       "items.manage_attributes",
       "items.activate",
       "items.deactivate",
+
+      "locations.view",
+      "locations.create",
+      "locations.update",
+      "locations.delete",
+      "locations.restore",
+      "locations.activate",
+      "locations.deactivate",
     ],
   },
 
@@ -185,6 +193,12 @@ const administrativeRoles: RoleSeed[] = [
       "items.manage_attributes",
       "items.activate",
       "items.deactivate",
+
+      "locations.view",
+      "locations.create",
+      "locations.update",
+      "locations.activate",
+      "locations.deactivate",
     ],
   },
 
@@ -270,6 +284,11 @@ const administrativeRoles: RoleSeed[] = [
       "item_types.view",
       "manufacturers.view",
       "suppliers.view",
+      "locations.view",
+      "locations.create",
+      "locations.update",
+      "locations.activate",
+      "locations.deactivate",
     ],
   },
 
@@ -303,6 +322,11 @@ const administrativeRoles: RoleSeed[] = [
       "item_types.view",
       "manufacturers.view",
       "suppliers.view",
+      "locations.view",
+      "locations.create",
+      "locations.update",
+      "locations.activate",
+      "locations.deactivate",
 
       "reports.run",
       "reports.export",
@@ -332,6 +356,7 @@ const administrativeRoles: RoleSeed[] = [
       "inventory.view",
       "batches.view",
       "requests.view",
+      "locations.view",
 
       "reports.run",
       "reports.export",
@@ -366,6 +391,7 @@ const administrativeRoles: RoleSeed[] = [
       "requests.view",
       "batches.view",
       "controlled.view",
+      "locations.view",
     ],
   },
 
@@ -384,6 +410,7 @@ const administrativeRoles: RoleSeed[] = [
       "batches.view",
       "requests.view",
       "controlled.view",
+      "locations.view",
       "reports.run",
     ],
   },
@@ -421,6 +448,7 @@ const functionalRoles: RoleSeed[] = [
       "item_types.view",
       "manufacturers.view",
       "suppliers.view",
+      "locations.view",
 
       "requests.view",
       "requests.fulfill",
@@ -445,6 +473,7 @@ const functionalRoles: RoleSeed[] = [
 
       "items.view",
       "item_types.view",
+      "locations.view",
 
       "requests.view",
       "requests.fulfill",
@@ -491,6 +520,7 @@ const functionalRoles: RoleSeed[] = [
 
       "items.view",
       "item_types.view",
+      "locations.view",
 
       "requests.view",
     ],
@@ -561,6 +591,7 @@ const functionalRoles: RoleSeed[] = [
 
       "items.view",
       "item_types.view",
+      "locations.view",
 
       "reports.run",
     ],
@@ -593,6 +624,7 @@ const functionalRoles: RoleSeed[] = [
       "controlled.view",
       "controlled.deliver",
 
+      "locations.view",
       "requests.view",
     ],
   },
@@ -622,6 +654,7 @@ const functionalRoles: RoleSeed[] = [
       "item_types.view",
       "requests.view",
       "controlled.view",
+      "locations.view",
     ],
   },
 ];

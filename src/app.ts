@@ -13,6 +13,7 @@ import { facilitiesRouter } from "./modules/facilities/facilities.router";
 import { geoRouter } from "./modules/geo/geo.router";
 import { itemTypesRouter } from "./modules/item-types/item-types.router";
 import { itemsRouter } from "./modules/items/items.router";
+import { locationsRouter } from "./modules/locations/locations.router";
 import { manufacturersRouter } from "./modules/manufacturers/manufacturers.router";
 import { permissionsRouter } from "./modules/permissions/permissions.router";
 import { suppliersRouter } from "./modules/suppliers/suppliers.router";
@@ -81,6 +82,7 @@ export function createApp() {
   app.use("/api/permissions", permissionsRouter);
   app.use("/api/users", usersRouter);
   app.use("/api/facilities", facilitiesRouter);
+  app.use("/api/locations", locationsRouter);
   app.use("/api/manufacturers", manufacturersRouter);
   app.use("/api/suppliers", suppliersRouter);
   app.use("/api/item-types", itemTypesRouter);

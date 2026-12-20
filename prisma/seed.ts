@@ -7,6 +7,7 @@ import { seedCity } from "./seeds/city.seed";
 import { seedFacilities } from "./seeds/facilities.seed";
 import { seedItemTypes } from "./seeds/itemTypes.seed";
 import { seedItems } from "./seeds/items.seed";
+import { seedLocations } from "./seeds/locations.seed";
 import { seedManufacturers } from "./seeds/manufacturers.seed";
 import { seedPermissions } from "./seeds/permissions";
 import { seedRoles } from "./seeds/roles.seed";
@@ -29,7 +30,8 @@ async function main() {
   await seedRoles(prisma);
 
   const city = await seedCity(prisma);
-  await seedFacilities(prisma, city.id);
+  const facilities = await seedFacilities(prisma, city.id);
+  await seedLocations(prisma, facilities);
 
   const adminRole = await prisma.role.findUnique({
     where: { name: "ADMIN_ROOT" },

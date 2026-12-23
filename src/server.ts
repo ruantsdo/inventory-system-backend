@@ -3,6 +3,7 @@ import { createApp } from "./app";
 import { env } from "./config/env";
 import { logger, wrapLoggerWithSentry } from "./config/logger";
 import { closeRedis, getRedis } from "./config/redis";
+import { startBatchExpirationJob, stopBatchExpirationJob } from "./jobs/batch-expiration.job";
 
 async function bootstrap() {
   const app = createApp();
@@ -10,6 +11,8 @@ async function bootstrap() {
   const redis = getRedis();
   await redis.ping();
   logger.info("Redis ping OK");
+
+  await startBatchExpirationJob();
 
   try {
     const { captureException } = await import("@sentry/node");
@@ -29,6 +32,7 @@ async function bootstrap() {
     logger.info({ signal }, "Shutdown signal received — closing gracefully");
 
     server.close(async () => {
+      await stopBatchExpirationJob();
       await closeRedis();
       logger.info("Server closed");
       process.exit(0);

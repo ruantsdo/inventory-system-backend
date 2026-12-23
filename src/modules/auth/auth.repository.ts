@@ -1,5 +1,5 @@
 import { prisma } from "@/shared/db/prisma";
-import { formatDate } from "@/shared/utils";
+import { parseIsoDateOnlyOrThrow } from "@/shared/utils/date";
 
 export const AuthRepository = {
   findUserByCPF(cpf: string) {
@@ -41,7 +41,7 @@ export const AuthRepository = {
   },
 
   checkUserForResetPasswordFirstStep(cpf: string, email: string, birthDate: string) {
-    const parsedBirthDate = formatDate(birthDate);
+    const parsedBirthDate = parseIsoDateOnlyOrThrow(birthDate);
 
     return prisma.user.findUnique({
       where: { cpf, email, birthDate: parsedBirthDate, isDeleted: false },

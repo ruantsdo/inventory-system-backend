@@ -9,7 +9,7 @@ import type {
   UserDetailPayload,
   UserEditData,
 } from "../../shared/types/api.contracts";
-import { formatDate, formatToPatternDate } from "../../shared/utils/formatters";
+import { parseIsoDateOnlyOrThrow, toIsoDateOnly } from "../../shared/utils/date";
 import type { CreateUserInput } from "./users.schema";
 
 const detailQueryIncludes = {
@@ -67,7 +67,7 @@ function mapToUserDetail(user: UserWithRelations): UserDetailPayload {
     fullName: user.fullName,
     email: user.email,
     cpf: user.cpf,
-    birthDate: formatToPatternDate(user.birthDate),
+    birthDate: toIsoDateOnly(user.birthDate),
     phone: user.phone ?? undefined,
     zipCode: user.zipCode ?? undefined,
     streetAddress: user.streetAddress ?? undefined,
@@ -86,8 +86,8 @@ function mapToUserDetail(user: UserWithRelations): UserDetailPayload {
       documentNumber: doc.documentNumber,
       issuer: doc.issuer ?? undefined,
       issuerState: doc.issuerState ?? undefined,
-      issuedAt: doc.issuedAt ? formatToPatternDate(doc.issuedAt) : undefined,
-      expiresAt: doc.expiresAt ? formatToPatternDate(doc.expiresAt) : undefined,
+      issuedAt: doc.issuedAt ? toIsoDateOnly(doc.issuedAt) : undefined,
+      expiresAt: doc.expiresAt ? toIsoDateOnly(doc.expiresAt) : undefined,
       isPrimary: doc.isPrimary,
       isActive: doc.isActive,
       notes: doc.notes ?? undefined,
@@ -100,7 +100,7 @@ function mapToUserEditData(user: UserWithRelationsForEdit): UserEditData {
     fullName: user.fullName,
     email: user.email,
     cpf: user.cpf,
-    birthDate: formatToPatternDate(user.birthDate),
+    birthDate: toIsoDateOnly(user.birthDate),
     phone: user.phone ?? undefined,
     zipCode: user.zipCode ?? undefined,
     streetAddress: user.streetAddress ?? undefined,
@@ -131,8 +131,8 @@ function mapToUserEditData(user: UserWithRelationsForEdit): UserEditData {
       documentNumber: doc.documentNumber,
       issuer: doc.issuer ?? undefined,
       issuerState: doc.issuerState ?? undefined,
-      issuedAt: doc.issuedAt ? formatToPatternDate(doc.issuedAt) : undefined,
-      expiresAt: doc.expiresAt ? formatToPatternDate(doc.expiresAt) : undefined,
+      issuedAt: doc.issuedAt ? toIsoDateOnly(doc.issuedAt) : undefined,
+      expiresAt: doc.expiresAt ? toIsoDateOnly(doc.expiresAt) : undefined,
       isPrimary: doc.isPrimary,
       isActive: doc.isActive,
       notes: doc.notes ?? undefined,
@@ -280,7 +280,7 @@ export const usersRepository = {
 
   async createUser(data: CreateUserInput, tempPasswordHash: string, requestMakerId: string) {
     return prisma.$transaction(async (tx) => {
-      const parsedBirthDate = formatDate(data.birthDate);
+      const parsedBirthDate = parseIsoDateOnlyOrThrow(data.birthDate);
 
       const user = await tx.user.create({
         data: {
@@ -338,16 +338,8 @@ export const usersRepository = {
             documentNumber: doc.documentNumber,
             issuer: doc.issuer ?? null,
             issuerState: doc.issuerState ?? null,
-            issuedAt: doc.issuedAt
-              ? typeof doc.issuedAt === "string"
-                ? formatDate(doc.issuedAt)
-                : doc.issuedAt
-              : null,
-            expiresAt: doc.expiresAt
-              ? typeof doc.expiresAt === "string"
-                ? formatDate(doc.expiresAt)
-                : doc.expiresAt
-              : null,
+            issuedAt: doc.issuedAt ? parseIsoDateOnlyOrThrow(doc.issuedAt) : null,
+            expiresAt: doc.expiresAt ? parseIsoDateOnlyOrThrow(doc.expiresAt) : null,
             isPrimary: doc.isPrimary ?? false,
             isActive: doc.isActive ?? true,
             notes: doc.notes ?? null,
@@ -495,7 +487,7 @@ export const usersRepository = {
 
   async updateUserData(id: string, data: UpdateUserPayload, requestMakerId: string) {
     return prisma.$transaction(async (tx) => {
-      const parsedBirthDate = formatDate(data.birthDate);
+      const parsedBirthDate = parseIsoDateOnlyOrThrow(data.birthDate);
 
       const basicDataUpdate = {
         fullName: data.fullName,
@@ -675,16 +667,8 @@ export const usersRepository = {
             documentNumber: doc.documentNumber,
             issuer: doc.issuer ?? null,
             issuerState: doc.issuerState ?? null,
-            issuedAt: doc.issuedAt
-              ? typeof doc.issuedAt === "string"
-                ? formatDate(doc.issuedAt)
-                : doc.issuedAt
-              : null,
-            expiresAt: doc.expiresAt
-              ? typeof doc.expiresAt === "string"
-                ? formatDate(doc.expiresAt)
-                : doc.expiresAt
-              : null,
+            issuedAt: doc.issuedAt ? parseIsoDateOnlyOrThrow(doc.issuedAt) : null,
+            expiresAt: doc.expiresAt ? parseIsoDateOnlyOrThrow(doc.expiresAt) : null,
             isPrimary: doc.isPrimary ?? false,
             isActive: doc.isActive ?? true,
             notes: doc.notes ?? null,

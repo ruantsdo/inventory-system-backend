@@ -4,7 +4,7 @@ import argon2 from "argon2";
 import { getRedis } from "../../config/redis";
 import { badRequest, forbidden } from "../../shared/errors/AppError";
 import { generateAndSaveActivationToken } from "../../shared/utils";
-import { formatDate } from "../../shared/utils/formatters";
+import { toIsoDateOnly } from "../../shared/utils/date";
 import { AuthService } from "../auth/auth.service";
 import { PermissionsService } from "../permissions/permissions.service";
 import { usersRepository } from "./users.repository";
@@ -114,12 +114,9 @@ export const usersService = {
       throw badRequest("Dados inválidos ou usuário não encontrado.");
     }
 
-    const parsedBirthDate = formatDate(data.birthDate);
+    const userDateString = toIsoDateOnly(user.birthDate);
 
-    const userDateString = user.birthDate.toISOString().split("T")[0];
-    const inputDateString = parsedBirthDate.toISOString().split("T")[0];
-
-    if (userDateString !== inputDateString) {
+    if (userDateString !== data.birthDate) {
       throw badRequest("Dados inválidos ou usuário não encontrado.");
     }
 

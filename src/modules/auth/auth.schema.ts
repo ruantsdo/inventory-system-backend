@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isoDateOnlyStringSchema } from "../../shared/utils/date";
 
 export const loginSchema = z.object({
   credential: z.string().min(11, { message: "CPF must be at least 11 characters" }),
@@ -14,13 +15,7 @@ export const resetPasswordFirstStepSchema = z.object({
 
   email: z.string().email("Invalid email").min(1, "Email is required"),
 
-  birthDate: z
-    .string()
-    .min(1, "Birth date is required")
-    .refine((val) => {
-      const dateRegex = /^\d{2}\/\d{2}\/\d{4}$/;
-      return dateRegex.test(val);
-    }, "Invalid date format (DD/MM/YYYY)"),
+  birthDate: isoDateOnlyStringSchema("Data de nascimento inválida (use YYYY-MM-DD)"),
 });
 
 export const resetPasswordSecondStepSchema = z

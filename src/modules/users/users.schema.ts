@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { ProfessionalDocumentType } from "../../generated/prisma/enums";
-import { isValidDate } from "../../shared/utils/formatters";
+import { isoDateOnlyStringSchema } from "../../shared/utils/date";
 
 const professionalDocumentSchema = z.object({
   documentType: z.enum(ProfessionalDocumentType, {
@@ -9,8 +9,8 @@ const professionalDocumentSchema = z.object({
   documentNumber: z.string().min(1, "Número do documento é obrigatório"),
   issuer: z.string().optional(),
   issuerState: z.string().optional(),
-  issuedAt: z.string().refine(isValidDate, "Data de emissão inválida").optional(),
-  expiresAt: z.string().refine(isValidDate, "Data de validade inválida").optional(),
+  issuedAt: isoDateOnlyStringSchema("Data de emissão inválida (use YYYY-MM-DD)").optional(),
+  expiresAt: isoDateOnlyStringSchema("Data de validade inválida (use YYYY-MM-DD)").optional(),
   isPrimary: z.boolean().optional(),
   isActive: z.boolean().optional(),
   notes: z.string().optional(),
@@ -23,7 +23,7 @@ export const createUserSchema = z.object({
     .string()
     .transform((val) => val.replace(/\D/g, ""))
     .refine((val) => val.length === 11, "CPF deve conter exatamente 11 dígitos numéricos"),
-  birthDate: z.string().refine(isValidDate, "Data de nascimento inválida"),
+  birthDate: isoDateOnlyStringSchema("Data de nascimento inválida (use YYYY-MM-DD)"),
   phone: z.string().optional(),
 
   zipCode: z.string(),
@@ -53,7 +53,7 @@ export const resendActivationSchema = z.object({
     .transform((val) => val.replace(/\D/g, ""))
     .refine((val) => val.length === 11, "CPF deve conter exatamente 11 dígitos numéricos"),
   email: z.string().email("Endereço de e-mail inválido"),
-  birthDate: z.string().refine(isValidDate, "Data de nascimento inválida"),
+  birthDate: isoDateOnlyStringSchema("Data de nascimento inválida (use YYYY-MM-DD)"),
 });
 
 export const confirmActivationSchema = z
@@ -74,7 +74,7 @@ export const updateUserSchema = z.object({
     .string()
     .transform((val) => val.replace(/\D/g, ""))
     .refine((val) => val.length === 11, "CPF deve conter exatamente 11 dígitos numéricos"),
-  birthDate: z.string().refine(isValidDate, "Data de nascimento inválida"),
+  birthDate: isoDateOnlyStringSchema("Data de nascimento inválida (use YYYY-MM-DD)"),
   phone: z.string().optional(),
 
   zipCode: z.string(),

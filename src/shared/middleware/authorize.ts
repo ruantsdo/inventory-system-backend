@@ -3,7 +3,65 @@ import { prisma } from "../db/prisma";
 import { forbidden, unauthorized } from "../errors/AppError";
 import { extractAction } from "../utils/extractors";
 
-export function authorize(requiredPermission: string) {
+export async function userHasPermission(
+  userId: string,
+  activeFacilityId: string | undefined,
+  requiredPermission: string | string[]
+): Promise<boolean> {
+  const isPrivilegedAdmin = await prisma.user.findFirst({
+    where: {
+      id: userId,
+      isActive: true,
+      roles: {
+        some: {
+          isActive: true,
+          role: {
+            governanceLevel: { in: ["ROOT", "SUPER_ADMIN"] },
+          },
+        },
+      },
+    },
+    select: { id: true },
+  });
+
+  if (isPrivilegedAdmin) return true;
+
+  const permissions = Array.isArray(requiredPermission)
+    ? requiredPermission
+    : [requiredPermission];
+
+  const hasPermission = await prisma.userRole.findFirst({
+    where: {
+      userId,
+      isActive: true,
+      permissions: {
+        some: {
+          permission: {
+            name: { in: permissions },
+          },
+        },
+      },
+      OR: [
+        { scopeMode: "GLOBAL" },
+        ...(activeFacilityId
+          ? [
+              {
+                scopeMode: "FACILITY_SET" as const,
+                facilities: {
+                  some: { facilityId: activeFacilityId },
+                },
+              },
+            ]
+          : []),
+      ],
+    },
+    select: { id: true },
+  });
+
+  return Boolean(hasPermission);
+}
+
+export function authorize(requiredPermission: string | string[]) {
   return async (req: Request, _res: Response, next: NextFunction): Promise<void> => {
     try {
       const user = req.user;
@@ -12,51 +70,18 @@ export function authorize(requiredPermission: string) {
         return next(unauthorized("Sessão inválida ou usuário não autenticado.", "Não autenticado"));
       }
 
-      req.actionContext = extractAction(requiredPermission);
+      const primaryPermission = Array.isArray(requiredPermission)
+        ? requiredPermission[0]
+        : requiredPermission;
+      if (primaryPermission) {
+        req.actionContext = extractAction(primaryPermission);
+      }
 
-      const isPrivilegedAdmin = await prisma.user.findFirst({
-        where: {
-          id: user.id,
-          isActive: true,
-          roles: {
-            some: {
-              isActive: true,
-              role: {
-                governanceLevel: { in: ["ROOT", "SUPER_ADMIN"] },
-              },
-            },
-          },
-        },
-        select: { id: true },
-      });
-
-      if (isPrivilegedAdmin) return next();
-
-      const activeFacilityId = user.activeFacilityId;
-
-      const hasPermission = await prisma.userRole.findFirst({
-        where: {
-          userId: user.id,
-          isActive: true,
-          permissions: {
-            some: {
-              permission: {
-                name: requiredPermission,
-              },
-            },
-          },
-          OR: [
-            { scopeMode: "GLOBAL" },
-            {
-              scopeMode: "FACILITY_SET",
-              facilities: {
-                some: { facilityId: activeFacilityId },
-              },
-            },
-          ],
-        },
-        select: { id: true },
-      });
+      const hasPermission = await userHasPermission(
+        user.id,
+        user.activeFacilityId,
+        requiredPermission
+      );
 
       if (!hasPermission) {
         return next(

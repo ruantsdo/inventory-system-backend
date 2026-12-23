@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from "express";
 import {
   createItemSchema,
   deepSearchItemSchema,
+  itemBatchesQuerySchema,
   itemIdParamSchema,
   queryItemSchema,
   updateItemAttributesSchema,
@@ -117,6 +118,17 @@ export async function deactivateItemController(req: Request, res: Response, next
     const userId = req.user?.id as string;
     const item = await itemService.deactivate(id, userId);
     res.status(200).json({ status: "ok", item });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function getItemBatchesController(req: Request, res: Response, next: NextFunction) {
+  try {
+    const { id } = itemIdParamSchema.parse(req.params);
+    const { page, limit } = itemBatchesQuerySchema.parse(req.query);
+    const result = await itemService.getBatches(id, page, limit);
+    res.status(200).json({ status: "ok", ...result });
   } catch (error) {
     next(error);
   }

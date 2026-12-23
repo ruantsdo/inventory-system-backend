@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { badRequest } from "../../shared/errors/AppError";
+import { isValidIsoDateOnly } from "../../shared/utils/date";
 import { attributesSchemaDefinition } from "../item-types/item-types.schema";
 
 export const itemIdParamSchema = z.object({
@@ -46,6 +47,11 @@ export const updateItemSchema = createItemSchema.partial();
 
 export const updateItemAttributesSchema = z.object({
   attributes: z.record(z.string(), z.unknown()).nullable(),
+});
+
+export const itemBatchesQuerySchema = z.object({
+  page: z.coerce.number().int().positive().default(1),
+  limit: z.coerce.number().int().positive().max(100).default(20),
 });
 
 const booleanFilter = z
@@ -135,8 +141,8 @@ export function validateItemAttributes(
         }
         break;
       case "date":
-        if (typeof value !== "string" || Number.isNaN(Date.parse(value))) {
-          errors.push(`Atributo '${def.label}' (${key}) deve ser uma data válida`);
+        if (typeof value !== "string" || !isValidIsoDateOnly(value)) {
+          errors.push(`Atributo '${def.label}' (${key}) deve ser uma data válida (YYYY-MM-DD)`);
         }
         break;
       case "enum":

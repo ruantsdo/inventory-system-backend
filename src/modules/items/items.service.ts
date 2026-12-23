@@ -254,6 +254,14 @@ export const itemService = {
   async deactivate(id: string, userId: string) {
     return setItemActiveStatus(id, false, userId);
   },
+
+  async getBatches(id: string, page = 1, limit = 20) {
+    const existing = await itemRepository.findById(id);
+    if (!existing) {
+      throw notFound("Item não encontrado.", "Item não existe");
+    }
+    return itemRepository.findBatchesByItemId(id, page, limit);
+  },
 };
 
 async function setItemActiveStatus(id: string, isActive: boolean, userId: string) {

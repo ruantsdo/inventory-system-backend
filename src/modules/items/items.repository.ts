@@ -1,6 +1,7 @@
 import { AuditEntity, Prisma } from "../../generated/prisma/client";
 import { AuditAction, auditService } from "../../shared/audit";
 import { prisma } from "../../shared/db/prisma";
+import { toIsoDateOnly } from "../../shared/utils/date";
 import type {
   CreateItemInput,
   DeepSearchItemInput,
@@ -429,5 +430,50 @@ export const itemRepository = {
 
       return updated;
     });
+  },
+
+  async findBatchesByItemId(itemId: string, page = 1, limit = 20) {
+    const skip = (page - 1) * limit;
+    const where: Prisma.BatchWhereInput = {
+      itemId,
+      isDeleted: false,
+    };
+
+    const [total, data] = await Promise.all([
+      prisma.batch.count({ where }),
+      prisma.batch.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: { expirationDate: "asc" },
+        select: {
+          id: true,
+          itemId: true,
+          supplierId: true,
+          manufacturerId: true,
+          batchCode: true,
+          expirationDate: true,
+          quantityReceived: true,
+          quantityAvailable: true,
+          unitCost: true,
+          status: true,
+          supplier: { select: { id: true, name: true, tradeName: true } },
+          manufacturer: { select: { id: true, name: true, tradeName: true } },
+          createdAt: true,
+          updatedAt: true,
+        },
+      }),
+    ]);
+
+    return {
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+      data: data.map((batch) => ({
+        ...batch,
+        expirationDate: batch.expirationDate ? toIsoDateOnly(batch.expirationDate) : null,
+      })),
+    };
   },
 };

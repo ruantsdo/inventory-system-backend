@@ -8,6 +8,7 @@ import {
   deactivateItemController,
   deepSearchItemsController,
   deleteItemController,
+  getItemBatchesController,
   getItemByIdController,
   getItemsController,
   restoreItemController,
@@ -22,6 +23,12 @@ router.use(authenticate, resolveActiveFacility);
 router.get("/", authorize("items.view"), getItemsController);
 router.get("/search", authorize("items.view"), deepSearchItemsController);
 router.get("/:id", authorize("items.view"), getItemByIdController);
+router.get(
+  "/:id/batches",
+  authorize("items.view"),
+  authorize("batches.view"),
+  getItemBatchesController
+);
 router.post("/", authorize("items.create"), createItemController);
 router.put("/:id", authorize("items.update"), updateItemController);
 router.patch(

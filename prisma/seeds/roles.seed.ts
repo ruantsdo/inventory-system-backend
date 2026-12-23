@@ -121,6 +121,18 @@ const administrativeRoles: RoleSeed[] = [
       "locations.restore",
       "locations.activate",
       "locations.deactivate",
+
+      "batches.view",
+      "batches.create",
+      "batches.update",
+      "batches.delete",
+      "batches.restore",
+      "batches.receive",
+      "batches.quarantine",
+      "batches.release",
+      "batches.expire",
+      "batches.adjust",
+      "batches.update_expired_date",
     ],
   },
 
@@ -199,6 +211,8 @@ const administrativeRoles: RoleSeed[] = [
       "locations.update",
       "locations.activate",
       "locations.deactivate",
+
+      "batches.view",
     ],
   },
 
@@ -440,6 +454,7 @@ const functionalRoles: RoleSeed[] = [
       "batches.release",
       "batches.expire",
       "batches.adjust",
+      "batches.update_expired_date",
 
       "items.view",
       "items.create",
@@ -470,6 +485,7 @@ const functionalRoles: RoleSeed[] = [
 
       "batches.view",
       "batches.receive",
+      "batches.update_expired_date",
 
       "items.view",
       "item_types.view",
@@ -496,6 +512,7 @@ const functionalRoles: RoleSeed[] = [
 
       "items.view",
       "item_types.view",
+      "batches.view",
       "manufacturers.view",
       "manufacturers.create",
       "manufacturers.update",
@@ -558,6 +575,7 @@ const functionalRoles: RoleSeed[] = [
 
       "controlled.view",
 
+      "batches.view",
       "items.view",
     ],
   },
@@ -608,6 +626,7 @@ const functionalRoles: RoleSeed[] = [
       "batches.quarantine",
       "batches.release",
       "batches.expire",
+      "batches.update_expired_date",
 
       "reports.run",
     ],

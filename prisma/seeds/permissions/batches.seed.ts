@@ -63,6 +63,12 @@ const batchesPermissions: PermissionSeed[] = [
     description: "Permite aplicar ajustes em lotes.",
     scopeMode: PermissionScopeMode.FACILITY,
   },
+  {
+    name: "batches.update_expired_date",
+    displayName: "Alterar validade de lotes vencidos",
+    description: "Permite corrigir a data de validade de lotes vencidos.",
+    scopeMode: PermissionScopeMode.FACILITY,
+  },
 ];
 
 export async function seedBatchesPermissions(prisma: PrismaClient) {

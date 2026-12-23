@@ -87,6 +87,9 @@ export const AuditAction = {
   BATCH_CREATED: "BATCH_CREATED",
   BATCH_UPDATED: "BATCH_UPDATED",
   BATCH_DELETED: "BATCH_DELETED",
+  BATCH_RESTORED: "BATCH_RESTORED",
+  BATCH_RECEIVED: "BATCH_RECEIVED",
+  BATCH_ADJUSTED: "BATCH_ADJUSTED",
 } as const;
 
 export type AuditActionType = (typeof AuditAction)[keyof typeof AuditAction];

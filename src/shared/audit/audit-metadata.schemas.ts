@@ -14,6 +14,13 @@ export const AuditMetadataSchemas = {
     batchInspectionReportId: z.string().uuid().optional(),
   }),
 
+  BATCH_ADJUSTED: z.object({
+    reason: z.string().min(1, "A justificativa do ajuste é obrigatória."),
+    physicalCountedQty: z.number().nonnegative(),
+    systemExpectedQty: z.number().nonnegative(),
+    approvedByManagerId: z.string().uuid().optional(),
+  }),
+
   ITEM_REQUEST_REJECTED: z.object({
     reason: z.string().min(1, "O motivo da rejeição é obrigatório."),
   }),

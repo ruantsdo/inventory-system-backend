@@ -85,6 +85,9 @@ const actionCategoryMap: Record<AuditActionType, AuditCategory> = {
   BATCH_CREATED: AuditCategory.BUSINESS,
   BATCH_UPDATED: AuditCategory.BUSINESS,
   BATCH_DELETED: AuditCategory.BUSINESS,
+  BATCH_RESTORED: AuditCategory.BUSINESS,
+  BATCH_RECEIVED: AuditCategory.BUSINESS,
+  BATCH_ADJUSTED: AuditCategory.BUSINESS,
 };
 
 export function getCategoryForAction(action: string): AuditCategory {

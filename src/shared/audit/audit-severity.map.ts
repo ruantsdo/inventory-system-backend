@@ -85,6 +85,9 @@ const actionSeverityMap: Record<AuditActionType, AuditSeverity> = {
   BATCH_CREATED: AuditSeverity.LOW,
   BATCH_UPDATED: AuditSeverity.LOW,
   BATCH_DELETED: AuditSeverity.MEDIUM,
+  BATCH_RESTORED: AuditSeverity.MEDIUM,
+  BATCH_RECEIVED: AuditSeverity.LOW,
+  BATCH_ADJUSTED: AuditSeverity.MEDIUM,
 };
 
 export function getSeverityForAction(action: string): AuditSeverity {

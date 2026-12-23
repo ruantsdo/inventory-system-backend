@@ -3,6 +3,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import pg from "pg";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { seedAdmin } from "./seeds/admin.seed";
+import { seedBatches } from "./seeds/batches.seed";
 import { seedCity } from "./seeds/city.seed";
 import { seedFacilities } from "./seeds/facilities.seed";
 import { seedItemTypes } from "./seeds/itemTypes.seed";
@@ -12,6 +13,9 @@ import { seedManufacturers } from "./seeds/manufacturers.seed";
 import { seedPermissions } from "./seeds/permissions";
 import { seedRoles } from "./seeds/roles.seed";
 import { seedSuppliers } from "./seeds/suppliers.seed";
+import { seedTestUser1 } from "./seeds/testUser1.seed";
+import { seedTestUser2 } from "./seeds/testUser2.seed";
+import { seedTestUser3 } from "./seeds/testUser3.seed";
 
 const connectionString = process.env.DATABASE_URL;
 
@@ -42,11 +46,15 @@ async function main() {
   }
 
   await seedAdmin(prisma, adminRole.id);
+  await seedTestUser1(prisma, facilities, city);
+  await seedTestUser2(prisma, facilities, city);
+  await seedTestUser3(prisma, facilities, city);
 
   const manufacturerIds = await seedManufacturers(prisma, city.id);
   const supplierIds = await seedSuppliers(prisma, city.id);
   const itemTypeIds = await seedItemTypes(prisma);
-  await seedItems(prisma, { itemTypeIds, manufacturerIds, supplierIds });
+  const itemIds = await seedItems(prisma, { itemTypeIds, manufacturerIds, supplierIds });
+  await seedBatches(prisma, { itemIds, manufacturerIds, supplierIds });
 
   console.log("Seed completed successfully.");
 }

@@ -11,6 +11,7 @@ export async function seedItems(prisma: PrismaClient, deps: SeedItemsDeps) {
 
   const items = [
     {
+      key: "med001" as const,
       identifier: "MED-001",
       gtin: "7896422500123",
       name: "Dipirona Sódica 500mg",
@@ -28,6 +29,7 @@ export async function seedItems(prisma: PrismaClient, deps: SeedItemsDeps) {
       },
     },
     {
+      key: "ins001" as const,
       identifier: "INS-001",
       gtin: "7891234500456",
       name: "Seringa Descartável 5mL",
@@ -44,6 +46,7 @@ export async function seedItems(prisma: PrismaClient, deps: SeedItemsDeps) {
       },
     },
     {
+      key: "eqp001" as const,
       identifier: "EQP-001",
       gtin: null,
       name: "Termômetro Clínico Digital",
@@ -60,8 +63,10 @@ export async function seedItems(prisma: PrismaClient, deps: SeedItemsDeps) {
     },
   ];
 
+  const itemIds = {} as Record<"med001" | "ins001" | "eqp001", string>;
+
   for (const item of items) {
-    await prisma.item.upsert({
+    const saved = await prisma.item.upsert({
       where: { identifier: item.identifier },
       update: {
         gtin: item.gtin,
@@ -87,8 +92,12 @@ export async function seedItems(prisma: PrismaClient, deps: SeedItemsDeps) {
         attributes: item.attributes,
         isActive: true,
       },
+      select: { id: true },
     });
+
+    itemIds[item.key] = saved.id;
   }
 
   console.log(`Items seeded: ${items.length}`);
+  return itemIds;
 }

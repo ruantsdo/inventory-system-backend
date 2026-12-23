@@ -498,7 +498,7 @@ model Batch {
   manufacturerId    String?       @db.Uuid
   manufacturer      Manufacturer? @relation(fields: [manufacturerId], references: [id], onDelete: SetNull)
   batchCode         String?
-  expirationDate    DateTime?
+  expirationDate    DateTime?     @db.Date
   quantityReceived  Decimal       @default("0") @db.Decimal(14, 4)
   quantityAvailable Decimal       @default("0") @db.Decimal(14, 4)
   unitCost          Decimal?      @db.Decimal(14, 4)

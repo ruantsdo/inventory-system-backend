@@ -1,3 +1,5 @@
+import type { IsoTimestamp } from "../api.contracts";
+
 export type ID = string;
 
 export interface AuthUserOutput {
@@ -40,7 +42,7 @@ export interface AuthSessionOutput {
   effectivePermissions: EffectivePermissionOutput[];
   facilities: SessionFacilityOutput[];
   activeContext: ActiveContextOutput;
-  expiresAt?: string | null;
+  expiresAt?: IsoTimestamp | null;
 }
 
 export interface AuthSessionResponse {

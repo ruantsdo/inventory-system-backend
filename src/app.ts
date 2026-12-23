@@ -9,6 +9,7 @@ import { env } from "./config/env";
 import { logger } from "./config/logger";
 import { auditRouter } from "./modules/audit/audit.router";
 import { authRouter } from "./modules/auth/auth.router";
+import { batchesRouter } from "./modules/batches/batches.router";
 import { facilitiesRouter } from "./modules/facilities/facilities.router";
 import { geoRouter } from "./modules/geo/geo.router";
 import { itemTypesRouter } from "./modules/item-types/item-types.router";
@@ -87,6 +88,7 @@ export function createApp() {
   app.use("/api/suppliers", suppliersRouter);
   app.use("/api/item-types", itemTypesRouter);
   app.use("/api/items", itemsRouter);
+  app.use("/api/batches", batchesRouter);
   app.use("/api/audits", auditRouter);
 
   app.use(notFoundHandler);
